@@ -192,26 +192,29 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
 
       {sessionsOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/35 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/35 flex items-center justify-center p-2.5 sm:p-4"
           onClick={() => setSessionsOpen(false)}
         >
           <div
-            className="w-full max-w-[540px] rounded-[12px] border border-line-strong bg-raised shadow-2xl p-5 flex flex-col gap-4"
+            role="dialog"
+            aria-label="Account and Agent Sessions"
+            className="w-full max-w-[540px] min-w-0 rounded-[12px] border border-line-strong bg-raised shadow-2xl p-4 sm:p-5 flex flex-col gap-4 max-h-[90dvh]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between">
-              <div>
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
                 <h2 className="text-[15px] font-semibold text-ink">
                   Account &amp; Agent Sessions
                 </h2>
-                <p className="text-[12px] text-ink-3">
+                <p className="text-[12px] text-ink-3 break-words">
                   {user.displayName} · {user.email}
                   {user.googleHd ? ` (@${user.googleHd})` : ''}
                 </p>
               </div>
               <button
                 onClick={() => setSessionsOpen(false)}
-                className="p-1 rounded hover:bg-sunken text-ink-3"
+                aria-label="Close"
+                className="p-1 rounded hover:bg-sunken text-ink-3 shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -223,8 +226,8 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
                   key={s.id}
                   className="p-2.5 rounded-[8px] border border-line bg-canvas flex items-center justify-between gap-2"
                 >
-                  <div className="min-w-0">
-                    <div className="text-[12.5px] font-medium text-ink flex items-center gap-2">
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[12.5px] font-medium text-ink flex items-center gap-2 flex-wrap">
                       <span className="truncate">{s.deviceLabel || s.sessionKind}</span>
                       <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-sunken text-ink-2">
                         {s.sessionKind}
@@ -252,13 +255,13 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
               ))}
             </div>
 
-            <div className="flex items-center justify-between pt-2 border-t border-line">
-              <span className="text-[11.5px] font-mono text-ink-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2.5 border-t border-line">
+              <span className="text-[11px] sm:text-[11.5px] font-mono text-ink-3 break-all sm:truncate min-w-0">
                 CLI login: myartifact login --cloud {window.location.origin}
               </span>
               <button
                 onClick={handleLogout}
-                className="h-[30px] px-3 rounded-[7px] bg-sunken hover:bg-danger-soft hover:text-danger-ink text-[12px] font-medium flex items-center gap-1.5"
+                className="h-[30px] px-3 rounded-[7px] bg-sunken hover:bg-danger-soft hover:text-danger-ink text-[12px] font-medium flex items-center gap-1.5 self-end sm:self-auto shrink-0"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>Sign out</span>

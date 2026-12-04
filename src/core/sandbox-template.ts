@@ -289,6 +289,7 @@ ${content}
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapedTitle}</title>
   <style>
     body {
@@ -318,6 +319,7 @@ ${content}
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapedTitle}</title>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
@@ -362,6 +364,7 @@ ${content}
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapedTitle}</title>
   <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
@@ -386,7 +389,7 @@ ${content}
         try {
           const { svg } = await mermaid.render('md-mermaid-' + (++idx), graphCode);
           const wrapper = document.createElement('div');
-          wrapper.className = 'my-6 flex justify-center p-4 rounded-xl bg-slate-900/50 border border-slate-800';
+          wrapper.className = 'my-6 flex justify-center p-4 rounded-xl bg-slate-900/50 border border-slate-800 overflow-x-auto';
           wrapper.innerHTML = svg;
           pre.replaceWith(wrapper);
         } catch (e) {}
@@ -394,7 +397,7 @@ ${content}
     });
   </script>
 </head>
-<body class="${safeTheme === 'dark' ? 'bg-slate-950 text-slate-100' : 'bg-white text-slate-900'} min-h-screen p-8">
+<body class="${safeTheme === 'dark' ? 'bg-slate-950 text-slate-100' : 'bg-white text-slate-900'} min-h-screen p-4 sm:p-8">
   <article id="md-root" class="prose ${safeTheme === 'dark' ? 'prose-invert' : ''} max-w-4xl mx-auto"></article>
 </body>
 </html>`;
@@ -457,13 +460,20 @@ ${content}
     .ctrl { display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--ink-2); }
     .ctrl input[type=range] { width: 96px; accent-color: var(--sage); }
     .ctrl select { height: 28px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--bg); font-family: var(--font-mono); font-size: 11.5px; color: var(--ink); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
     .card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-    .tag-name { font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--ink); }
-    .tag-val { font-family: var(--font-mono); font-size: 16px; font-weight: 600; color: var(--sage); }
-    .stats-row { display: flex; gap: 12px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
-    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .tag-name { font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
+    .tag-val { font-family: var(--font-mono); font-size: 16px; font-weight: 600; color: var(--sage); flex-shrink: 0; }
+    .stats-row { display: flex; flex-wrap: wrap; gap: 8px 12px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    @media (max-width: 640px) {
+      body { padding: 14px 12px; }
+      h1 { font-size: 18px; }
+      .kpis { grid-template-columns: 1fr; }
+      .tabs { overflow-x: auto; max-width: 100%; }
+      .ctrl { flex-wrap: wrap; gap: 8px; }
+    }
     table { width: 100%; border-collapse: collapse; text-align: left; }
     th { background: var(--sunken); padding: 9px 14px; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); border-bottom: 1px solid var(--border); }
     td { padding: 11px 14px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
@@ -735,6 +745,7 @@ ${content}
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapedTitle}</title>
   <style>
     body {
