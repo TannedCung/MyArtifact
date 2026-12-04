@@ -27,7 +27,7 @@ myartifact workspace list
 myartifact workspace use <slug>
 
 # 5. Push local files directly to Cloud (returns https://myartifact.app/artifacts/eval-dashboard)
-myartifact push ./dashboard.tsx --slug eval-dashboard --project research
+myartifact push ./dashboard.tsx --id eval-dashboard --project research
 myartifact get eval-dashboard
 myartifact index --project research
 ```
@@ -47,7 +47,7 @@ myartifact index --project research
 ## Agent Operating Protocol
 
 1. **Orient first via the LLM Wiki**: Always call `artifact_wiki_index()` (or `myartifact index`) before creating a new artifact to inspect the workspace LLM Wiki (`index.md` & `log.md`) projects, categories, and backlinks.
-2. **Default to Visual-First Runtimes**: Choose interactive `react`, `html`, `threejs`, `mermaid`, `svg`, or `tb_log_scalars` over plain markdown whenever charts, UI workflows, 3D scenes, or diagrams explain faster. Use the Moss theme (`#F7F4ED` / `#151A16` canvas, `#485A43` / `#98AC93` sage accents).
+2. **Default to Visual-First Runtimes**: Choose interactive `react` (incl. Three.js/R3F), `html`, `mermaid`, `svg`, or `tb_log_scalars` over plain markdown whenever charts, UI workflows, 3D scenes, or diagrams explain faster. Use the Moss theme (`#F7F4ED` / `#151A16` canvas, `#485A43` / `#98AC93` sage accents).
 3. **Iterate & Cross-Link**: Use `artifact_update` (or `upsert: true`) rather than creating duplicate slugs, cross-link related artifacts with `[[other-slug]]`, and persist editable UI state via `window.storage` / `artifact_storage_set`.
 4. **Respect the Safe Agent Scope Ceiling**: Standard `myartifact login` sessions authorize `artifacts:read`, `artifacts:write`, `storage:write`, and `tb:write` while blocking destructive deletes (`artifacts:delete`) and permission changes (`iam:share`).
 

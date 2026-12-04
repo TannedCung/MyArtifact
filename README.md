@@ -13,11 +13,7 @@
 
 <br />
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/images/hero-studio-night.png" />
-  <source media="(prefers-color-scheme: light)" srcset="./docs/images/hero-studio-day.png" />
-  <img alt="MyArtifact Visual Studio — Multi-Agent React, Three.js, TensorBoard & LLM Wiki" src="./docs/images/hero-studio-day.png" width="100%" />
-</picture>
+<img alt="MyArtifact Studio — Interactive Three.js 3D, TensorBoard, ⌘K Command Palette & Cross-Agent Diffs" src="./docs/images/hero-studio.gif" width="100%" />
 
 </div>
 
@@ -37,7 +33,7 @@
 
 ```bash
 npm i -g myartifact
-myartifact login --cloud https://example.com   # Add --device for SSH / headless
+myartifact login --cloud https://myartifact.app   # Add --device for SSH / headless
 myartifact setup                               # Installs SKILL.md + .mcp.json
 ```
 
@@ -65,9 +61,9 @@ docker compose up -d --build
 - **Unified Agent Bridge:** Shared MCP stdio server (`myartifact mcp`), CLI (`myartifact push` / `get` / `list`), Dropzone watcher (`~/.myartifact/dropzone/`), and LLM Wiki (`index.md` / `log.md`).
 - **Cloud Ready:** Optional Google OIDC login, cascading RBAC folders, Batch Sharing, S3/R2 presigned transfers (`> 4.5 MB`), and conditional `ETag` sync.
 
-| Interactive Three.js WebGL2 Workbenches | Native TensorBoard Runs & Checkpoints |
+| Interactive Three.js WebGL2 3D Dioramas | Native TensorBoard Runs & Checkpoints |
 | :---: | :---: |
-| ![Three.js 3D Kinematic Workbench](./docs/images/showcase-threejs.png) | ![Native TensorBoard Scalar & Checkpoint Viewer](./docs/images/showcase-tensorboard.png) |
+| ![Celestial Brass Observatory 3D](./docs/images/showcase-threejs.png) | ![Native TensorBoard Scalar & Checkpoint Viewer](./docs/images/showcase-tensorboard.png) |
 | **Cross-Agent Diffs & 1-Click Rollback** | **Cloud Cascading RBAC & Batch Sharing** |
 | ![Cross-Agent Unified Diffs & Rollback](./docs/images/showcase-diff.png) | ![Cloud Batch Share & RBAC Permissions](./docs/images/showcase-cloud-rbac.png) |
 
@@ -95,9 +91,9 @@ docker compose up -d --build
 Paste this bootstrap prompt into **Claude Code**, **Codex**, or **Antigravity**:
 
 ```text
-Read https://example.com/llms.txt to connect and publish to MyArtifact Cloud.
-Check CLI & auth with `myartifact whoami` (if missing, run `npm i -g myartifact`; if logged out, ask the user to run `myartifact login --cloud https://example.com && myartifact setup`).
-Call `artifact_wiki_index()` first, prefer interactive react/html/threejs/mermaid/tensorboard artifacts over plain markdown, iterate with `artifact_update` + `[[wiki-links]]`, and return the live artifact URL.
+Read https://myartifact.app/llms.txt to connect and publish to MyArtifact Cloud.
+Check CLI & auth with `myartifact whoami` (if missing, run `npm i -g myartifact`; if logged out, ask the user to run `myartifact login --cloud https://myartifact.app && myartifact setup`).
+Call `artifact_wiki_index()` first, prefer interactive react (incl. Three.js/R3F), html, mermaid, svg, or tensorboard artifacts over plain markdown, iterate with `artifact_update` + `[[wiki-links]]`, and return the live artifact URL.
 ```
 
 ### MCP Tools (`myartifact mcp`)
@@ -113,7 +109,7 @@ Call `artifact_wiki_index()` first, prefer interactive react/html/threejs/mermai
 ### Essential CLI Commands
 
 ```bash
-myartifact login --cloud https://example.com   # OAuth PKCE (--device for SSH, --elevate for deletes/ACL)
+myartifact login --cloud https://myartifact.app   # OAuth PKCE (--device for SSH, --elevate for deletes/ACL)
 myartifact setup                               # Write .agents/skills, .claude/skills, and .mcp.json (--global for user home)
 myartifact serve --port 4173                   # Start local Studio UI, WebSocket reload & dropzone watcher
 myartifact push ./chart.tsx --id my-chart --project demo --category benchmarks
