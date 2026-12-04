@@ -218,7 +218,7 @@ export const SandboxRenderer: React.FC<SandboxRendererProps> = ({
       title={title}
       srcDoc={srcDoc}
       sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads allow-pointer-lock"
-      className="w-full min-h-[520px] h-full border-0 bg-[#020617] block"
+      className="w-full min-h-[320px] sm:min-h-[460px] h-full border-0 bg-[#020617] block"
     />
   );
 };

@@ -45,6 +45,7 @@ import {
   ChevronRight,
   Box,
   Share2,
+  PanelLeft,
 } from 'lucide-react';
 import { SandboxRenderer } from './components/SandboxRenderer.js';
 import { DiffViewer } from './components/DiffViewer.js';
@@ -362,6 +363,7 @@ export default function App() {
   const [notFoundSlug, setNotFoundSlug] = useState<string | null>(null);
 
   // Redesign UI & interaction state
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
   const [viewport, setViewport] = useState<ViewportSize>('desktop');
   const [verOpen, setVerOpen] = useState<boolean>(false);
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
@@ -528,6 +530,7 @@ export default function App() {
 
   const openWikiModal = useCallback(
     async (tab: 'index' | 'log' = 'index', projOverride?: string) => {
+      setSidebarOpen(false);
       setWikiTab(tab);
       setWikiModalOpen(true);
       try {
@@ -578,11 +581,13 @@ export default function App() {
     setShowCreateModal(false);
     setDeleteOpen(false);
     setWikiModalOpen(false);
+    setSidebarOpen(false);
     setConfirmDeleteText('');
   }, []);
 
   const openCreateModal = useCallback(
     (initialTemplate: KitTemplate['id'] = 'blank') => {
+      setSidebarOpen(false);
       setVerOpen(false);
       setMenuOpen(false);
       setPaletteOpen(false);
@@ -611,6 +616,7 @@ export default function App() {
     window.history.pushState({}, '', cleanUrl);
     setPageMode('artifact');
     setSelectedId(slugOrId);
+    setSidebarOpen(false);
     setVerOpen(false);
     setMenuOpen(false);
     setNotFoundSlug(null);
@@ -623,6 +629,7 @@ export default function App() {
     window.history.pushState({}, '', nextUrl);
     setPageMode('studio');
     setZenMode(false);
+    setSidebarOpen(false);
     if (slugOrId) setSelectedId(slugOrId);
     setVerOpen(false);
     setMenuOpen(false);
@@ -633,6 +640,7 @@ export default function App() {
     window.history.pushState({}, '', '/welcome');
     setPageMode('landing');
     setZenMode(false);
+    setSidebarOpen(false);
     setVerOpen(false);
     setMenuOpen(false);
   }, []);
@@ -641,6 +649,7 @@ export default function App() {
     window.history.pushState({}, '', '/signin');
     setPageMode('signin');
     setZenMode(false);
+    setSidebarOpen(false);
     setVerOpen(false);
     setMenuOpen(false);
   }, []);
@@ -1631,7 +1640,7 @@ export default function App() {
 
   if (!authReady) {
     return (
-      <div className="h-screen w-screen bg-canvas text-ink-2 flex items-center justify-center text-[13px]">
+      <div className="h-dvh w-full bg-canvas text-ink-2 flex items-center justify-center text-[13px] px-4 text-center">
         Initializing MyArtifact Studio…
       </div>
     );
@@ -1678,7 +1687,7 @@ export default function App() {
 
   if (shareToken && shareLinkState === 'invalid') {
     return (
-      <div className="min-h-screen bg-canvas text-ink flex items-center justify-center px-4 py-6 sm:p-6 overflow-x-hidden">
+      <div className="min-h-dvh bg-canvas text-ink flex items-center justify-center px-4 py-6 sm:p-6 overflow-x-hidden">
         <div className="w-full max-w-[440px] min-w-0 rounded-[14px] border border-line bg-raised shadow-[0_12px_36px_rgba(30,36,32,0.10)] p-5 sm:p-7 flex flex-col gap-5">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-[9px] border border-danger/30 bg-danger-soft text-danger-ink flex items-center justify-center shrink-0">
@@ -1751,19 +1760,19 @@ export default function App() {
   // ==========================================================================
   if (pageMode === 'artifact') {
     return (
-      <div className="flex flex-col h-screen w-screen overflow-hidden bg-raised text-[13px] text-ink">
+      <div className="flex flex-col h-dvh w-full overflow-hidden bg-raised text-[13px] text-ink">
         {/* Floating exit pill when in Zen / Fullscreen mode */}
         {zenMode && (
-          <div className="fixed top-3 right-3 z-50 flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-raised/90 backdrop-blur border border-line-strong shadow-[0_6px_16px_rgba(30,36,32,0.14)]">
+          <div className="fixed top-2.5 right-2.5 z-50 max-w-[calc(100vw-20px)] flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-raised/90 backdrop-blur border border-line-strong shadow-[0_6px_16px_rgba(30,36,32,0.14)]">
             {detail && (
-              <span className="font-mono text-[11px] text-ink-2 px-1.5 truncate max-w-[200px]">
+              <span className="font-mono text-[11px] text-ink-2 px-1.5 truncate max-w-[140px] sm:max-w-[200px]">
                 {detail.title} · v{viewVersion}
               </span>
             )}
             <button
               onClick={() => setZenMode(false)}
               title="Exit fullscreen (Esc)"
-              className="h-[24px] px-2 rounded-full bg-sage text-canvas text-[11px] font-medium flex items-center gap-1"
+              className="h-[24px] px-2 rounded-full bg-sage text-canvas text-[11px] font-medium flex items-center gap-1 shrink-0"
             >
               <Minimize2 className="w-3 h-3" />
               <span>Show bar</span>
@@ -1773,55 +1782,58 @@ export default function App() {
 
         {/* Claude Artifact-style Compact Top Bar */}
         {!zenMode && (
-          <header className="h-[52px] px-4 border-b border-line bg-raised flex items-center justify-between gap-3 shrink-0">
+          <header className="px-3 sm:px-4 py-2 lg:py-0 lg:h-[52px] border-b border-line bg-raised flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 lg:gap-3 shrink-0">
             {/* Left: Artifact Identity + Agent + Version */}
-            <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            <div className="order-1 flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 overflow-hidden">
               <button
                 onClick={() => navigateToStudio(detail?.slug || selectedId)}
                 title="Open Managing Studio with all artifacts"
-                className="h-[30px] px-2.5 rounded-[7px] bg-canvas hover:bg-sunken border border-line text-ink-2 hover:text-ink text-[12px] font-medium flex items-center gap-1.5 shrink-0 transition-colors"
+                aria-label="Back to Studio"
+                className="h-[30px] px-2 sm:px-2.5 rounded-[7px] bg-canvas hover:bg-sunken border border-line text-ink-2 hover:text-ink text-[12px] font-medium flex items-center gap-1.5 shrink-0 transition-colors"
               >
                 <ArrowLeft className="w-[13px] h-[13px]" />
                 <span
-                  className="w-[15px] h-[15px] inline-flex shrink-0 [&>svg]:w-full [&>svg]:h-full"
+                  className="hidden sm:inline-flex w-[15px] h-[15px] shrink-0 [&>svg]:w-full [&>svg]:h-full"
                   dangerouslySetInnerHTML={{ __html: MYARTIFACT_LOGO_SVG }}
                 />
                 <span className="hidden sm:inline">Studio</span>
               </button>
 
-              <div className="h-4 w-px bg-line shrink-0" />
+              <div className="hidden sm:block h-4 w-px bg-line shrink-0" />
 
               {detail ? (
-                <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
                   {detailIconSvg ? (
-                    <span className="w-[30px] h-[30px] rounded-[7px] overflow-hidden flex items-center justify-center shrink-0 shadow-[0_1px_2px_rgba(30,36,32,0.12)]">
+                    <span className="w-[26px] h-[26px] sm:w-[30px] sm:h-[30px] rounded-[7px] overflow-hidden flex items-center justify-center shrink-0 shadow-[0_1px_2px_rgba(30,36,32,0.12)]">
                       <img src={svgToDataUri(detailIconSvg)} alt="" className="w-full h-full object-contain" />
                     </span>
                   ) : (
-                    <span className="w-[30px] h-[30px] rounded-[7px] bg-sage-soft text-sage border border-[var(--c-sage-border)] flex items-center justify-center shrink-0">
-                      <DetailTypeIcon className="w-[15px] h-[15px]" />
+                    <span className="w-[26px] h-[26px] sm:w-[30px] sm:h-[30px] rounded-[7px] bg-sage-soft text-sage border border-[var(--c-sage-border)] flex items-center justify-center shrink-0">
+                      <DetailTypeIcon className="w-[14px] h-[14px] sm:w-[15px] sm:h-[15px]" />
                     </span>
                   )}
 
-                  <div className="min-w-0 flex flex-col leading-tight">
+                  <div className="min-w-0 flex flex-col leading-tight flex-1">
                     <div className="flex items-center gap-2 min-w-0">
-                      <h1 className="m-0 text-[14.5px] font-semibold text-ink truncate">
+                      <h1 className="m-0 text-[13.5px] sm:text-[14.5px] font-semibold text-ink truncate">
                         {detail.title}
                       </h1>
                       {(detail.project || detail.category) && (
-                        <span className="hidden sm:inline-flex items-center gap-1 font-mono text-[11px] px-1.5 py-[1px] rounded bg-sage-soft text-sage border border-[var(--c-sage-border)] shrink-0">
-                          <FolderOpen className="w-[10px] h-[10px]" />
-                          {[detail.project, detail.category].filter(Boolean).join(' / ')}
+                        <span className="hidden xl:inline-flex items-center gap-1 font-mono text-[11px] px-1.5 py-[1px] rounded bg-sage-soft text-sage border border-[var(--c-sage-border)] max-w-[200px] shrink-0">
+                          <FolderOpen className="w-[10px] h-[10px] shrink-0" />
+                          <span className="truncate">
+                            {[detail.project, detail.category].filter(Boolean).join(' / ')}
+                          </span>
                         </span>
                       )}
-                      <span className="hidden md:inline-block font-mono text-[11px] px-1.5 py-[1px] rounded bg-sunken text-ink-3 shrink-0">
+                      <span className="hidden xl:inline-block font-mono text-[11px] px-1.5 py-[1px] rounded bg-sunken text-ink-3 shrink-0">
                         {detailType.label}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2 text-[11.5px] text-ink-2 truncate">
+                    <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-[11.5px] text-ink-2 truncate">
                       {detailAgent && (
-                        <span className="inline-flex items-center gap-1.5">
+                        <span className="inline-flex items-center gap-1.5 shrink-0">
                           <span
                             className="w-[6px] h-[6px] rounded-full"
                             style={{ background: detailAgent.dot }}
@@ -1829,12 +1841,12 @@ export default function App() {
                           <span>{detailAgent.label}</span>
                         </span>
                       )}
-                      <span>·</span>
-                      <span className="font-mono text-[11px] text-ink-3 truncate">
+                      <span className="hidden md:inline">·</span>
+                      <span className="hidden md:inline font-mono text-[11px] text-ink-3 truncate">
                         {detail.slug}
                       </span>
                       <span>·</span>
-                      <span>{formatRelativeTime(detail.updatedAt)}</span>
+                      <span className="shrink-0">{formatRelativeTime(detail.updatedAt)}</span>
                       {detailLinkedArtifacts.length > 0 && (
                         <>
                           <span className="hidden lg:inline">·</span>
@@ -1855,7 +1867,7 @@ export default function App() {
                       {wsConnected && (
                         <>
                           <span>·</span>
-                          <span className="inline-flex items-center gap-1 text-[var(--c-live-ink)]">
+                          <span className="inline-flex items-center gap-1 text-[var(--c-live-ink)] shrink-0">
                             <span className="w-[5px] h-[5px] rounded-full bg-[var(--c-live-dot)]" />
                             Live
                           </span>
@@ -1865,7 +1877,7 @@ export default function App() {
                   </div>
                 </div>
               ) : (
-                <span className="text-[13px] text-ink-2">
+                <span className="text-[13px] text-ink-2 truncate">
                   {notFoundSlug ? 'Artifact not found' : 'Loading artifact…'}
                 </span>
               )}
@@ -1873,77 +1885,79 @@ export default function App() {
 
             {/* Center: Claude Artifact Segmented Mode Toggle (Preview | Code | Changes | State) */}
             {detail && (
-              <div
-                role="tablist"
-                aria-label="Artifact view mode"
-                className="inline-flex items-center p-[3px] rounded-[9px] bg-sunken border border-line shrink-0"
-              >
-                {(
-                  [
-                    { id: 'preview', label: 'Preview', Icon: Eye, badge: '' },
-                    {
-                      id: 'code',
-                      label: 'Code',
-                      Icon: CodeXml,
-                      badge: isDirty ? '●' : '',
-                    },
-                    {
-                      id: 'diff',
-                      label: 'Changes',
-                      Icon: GitCompare,
-                      badge:
-                        detail.currentVersion > 1
-                          ? `v${detail.currentVersion}`
-                          : '',
-                    },
-                    {
-                      id: 'storage',
-                      label: 'State',
-                      Icon: Database,
-                      badge:
-                        storageEntries.length > 0
-                          ? String(storageEntries.length)
-                          : '',
-                    },
-                  ] as const
-                ).map((tab) => {
-                  const active = activeTab === tab.id;
-                  const TabIcon = tab.Icon;
-                  return (
-                    <button
-                      key={tab.id}
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => {
-                        setActiveTab(tab.id);
-                        setVerOpen(false);
-                        setMenuOpen(false);
-                      }}
-                      className={`h-[28px] px-2.5 rounded-[6px] text-[12px] flex items-center gap-1.5 transition-all ${
-                        active
-                          ? 'bg-raised text-ink font-medium shadow-[0_1px_2px_rgba(30,36,32,0.08)]'
-                          : 'bg-transparent text-ink-2 hover:text-ink'
-                      }`}
-                    >
-                      <TabIcon className="w-[13px] h-[13px]" />
-                      <span>{tab.label}</span>
-                      {tab.badge && (
-                        <span className="font-mono text-[10px] px-1 rounded bg-canvas text-ink-2">
-                          {tab.badge}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
+              <div className="order-3 lg:order-2 w-full lg:w-auto flex justify-center min-w-0">
+                <div
+                  role="tablist"
+                  aria-label="Artifact view mode"
+                  className="inline-flex w-full sm:w-auto items-center p-[3px] rounded-[9px] bg-sunken border border-line overflow-x-auto no-scrollbar"
+                >
+                  {(
+                    [
+                      { id: 'preview', label: 'Preview', Icon: Eye, badge: '' },
+                      {
+                        id: 'code',
+                        label: 'Code',
+                        Icon: CodeXml,
+                        badge: isDirty ? '●' : '',
+                      },
+                      {
+                        id: 'diff',
+                        label: 'Changes',
+                        Icon: GitCompare,
+                        badge:
+                          detail.currentVersion > 1
+                            ? `v${detail.currentVersion}`
+                            : '',
+                      },
+                      {
+                        id: 'storage',
+                        label: 'State',
+                        Icon: Database,
+                        badge:
+                          storageEntries.length > 0
+                            ? String(storageEntries.length)
+                            : '',
+                      },
+                    ] as const
+                  ).map((tab) => {
+                    const active = activeTab === tab.id;
+                    const TabIcon = tab.Icon;
+                    return (
+                      <button
+                        key={tab.id}
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => {
+                          setActiveTab(tab.id);
+                          setVerOpen(false);
+                          setMenuOpen(false);
+                        }}
+                        className={`flex-1 sm:flex-initial justify-center h-[28px] px-2 sm:px-2.5 rounded-[6px] text-[11.5px] sm:text-[12px] flex items-center gap-1.5 whitespace-nowrap transition-all ${
+                          active
+                            ? 'bg-raised text-ink font-medium shadow-[0_1px_2px_rgba(30,36,32,0.08)]'
+                            : 'bg-transparent text-ink-2 hover:text-ink'
+                        }`}
+                      >
+                        <TabIcon className="w-[13px] h-[13px] shrink-0" />
+                        <span>{tab.label}</span>
+                        {tab.badge && (
+                          <span className="hidden sm:inline font-mono text-[10px] px-1 rounded bg-canvas text-ink-2">
+                            {tab.badge}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             )}
 
             {/* Right: Version Picker, Viewport, Refresh, Copy, Export, Fullscreen */}
             {detail && (
-              <div className="flex items-center justify-end gap-1.5 relative flex-1">
+              <div className="order-2 lg:order-3 flex items-center justify-end gap-1 sm:gap-1.5 relative shrink-0 lg:flex-1">
                 {/* Responsive viewport switcher in Preview mode */}
                 {activeTab === 'preview' && (
-                  <div className="hidden lg:inline-flex p-0.5 bg-sunken rounded-[7px] border border-line gap-0.5">
+                  <div className="hidden xl:inline-flex p-0.5 bg-sunken rounded-[7px] border border-line gap-0.5">
                     {(
                       [
                         { id: 'desktop', label: 'Desktop (Full)', Icon: Monitor },
@@ -1980,7 +1994,7 @@ export default function App() {
                     }}
                     title="Reload artifact preview"
                     aria-label="Reload artifact preview"
-                    className="w-[30px] h-[30px] rounded-[6px] border border-line bg-raised hover:bg-sunken text-ink-2 hover:text-ink flex items-center justify-center transition-colors"
+                    className="hidden sm:flex w-[30px] h-[30px] rounded-[6px] border border-line bg-raised hover:bg-sunken text-ink-2 hover:text-ink items-center justify-center transition-colors shrink-0"
                   >
                     <RotateCw className="w-[13.5px] h-[13.5px]" />
                   </button>
@@ -1993,14 +2007,14 @@ export default function App() {
                     setMenuOpen(false);
                   }}
                   aria-label="Version history"
-                  className={`h-[30px] px-2.5 rounded-[6px] border border-line-strong text-[12px] font-medium whitespace-nowrap flex items-center gap-1.5 hover:bg-sunken transition-colors ${
+                  className={`h-[30px] px-2 sm:px-2.5 rounded-[6px] border border-line-strong text-[12px] font-medium whitespace-nowrap flex items-center gap-1 sm:gap-1.5 hover:bg-sunken transition-colors shrink-0 ${
                     isHistorical ? 'bg-brass-soft' : 'bg-raised'
                   }`}
                 >
                   <History className="w-[13px] h-[13px] text-[var(--c-brass-icon)]" />
                   <span className="font-mono">
                     v{viewVersion}
-                    <span className="text-ink-3 font-sans font-normal">
+                    <span className="hidden sm:inline text-ink-3 font-sans font-normal">
                       /{detail.currentVersion}
                     </span>
                   </span>
@@ -2017,17 +2031,22 @@ export default function App() {
                       ? 'Copy artifact source code'
                       : 'Copy direct link to this artifact page'
                   }
-                  className="h-[30px] px-2.5 rounded-[6px] border border-line bg-raised hover:bg-sunken text-ink-2 hover:text-ink text-[12px] font-medium hidden sm:flex items-center gap-1.5 transition-colors"
+                  aria-label={
+                    activeTab === 'code'
+                      ? 'Copy artifact source code'
+                      : 'Copy direct link to this artifact page'
+                  }
+                  className="h-[30px] px-2 sm:px-2.5 rounded-[6px] border border-line bg-raised hover:bg-sunken text-ink-2 hover:text-ink text-[12px] font-medium hidden sm:flex items-center gap-1.5 transition-colors shrink-0"
                 >
                   {activeTab === 'code' ? (
                     <>
                       <Copy className="w-[13px] h-[13px]" />
-                      <span>Copy code</span>
+                      <span className="hidden xl:inline">Copy code</span>
                     </>
                   ) : (
                     <>
                       <Link2 className="w-[13px] h-[13px]" />
-                      <span>Copy link</span>
+                      <span className="hidden xl:inline">Copy link</span>
                     </>
                   )}
                 </button>
@@ -2036,10 +2055,11 @@ export default function App() {
                 <button
                   onClick={handleExportHtml}
                   title="Download standalone HTML file"
-                  className="h-[30px] px-2.5 rounded-[6px] bg-sage hover:bg-sage-hover text-canvas text-[12px] font-medium flex items-center gap-1.5 transition-colors"
+                  aria-label="Export standalone HTML"
+                  className="h-[30px] px-2 sm:px-2.5 rounded-[6px] bg-sage hover:bg-sage-hover text-canvas text-[12px] font-medium flex items-center gap-1.5 transition-colors shrink-0"
                 >
                   <Download className="w-[13px] h-[13px]" />
-                  <span className="hidden md:inline">Export</span>
+                  <span className="hidden lg:inline">Export</span>
                 </button>
 
                 {isCloudMode && canAdmin && (
@@ -2051,15 +2071,16 @@ export default function App() {
                         label: detail.title,
                       })
                     }
-                    className="h-[30px] px-2.5 rounded-[6px] border border-line-strong bg-raised hover:bg-sunken text-ink text-[12px] font-medium flex items-center gap-1.5 transition-colors"
+                    aria-label="Share artifact"
+                    className="h-[30px] px-2 sm:px-2.5 rounded-[6px] border border-line-strong bg-raised hover:bg-sunken text-ink text-[12px] font-medium flex items-center gap-1.5 transition-colors shrink-0"
                   >
                     <Share2 className="w-[13px] h-[13px] text-sage" />
-                    <span>Share</span>
+                    <span className="hidden lg:inline">Share</span>
                   </button>
                 )}
 
                 {isCloudMode && !canEdit && (
-                  <span className="h-[24px] px-2 rounded-[5px] bg-sunken text-ink-3 font-mono text-[11px] flex items-center">
+                  <span className="hidden sm:flex h-[24px] px-2 rounded-[5px] bg-sunken text-ink-3 font-mono text-[11px] items-center shrink-0">
                     View only
                   </span>
                 )}
@@ -2072,7 +2093,12 @@ export default function App() {
                       ? 'Switch to day theme'
                       : 'Switch to night theme'
                   }
-                  className="w-[30px] h-[30px] rounded-[6px] bg-transparent hover:bg-sunken text-ink-2 flex items-center justify-center transition-colors"
+                  aria-label={
+                    theme === 'night'
+                      ? 'Switch to day theme'
+                      : 'Switch to night theme'
+                  }
+                  className="hidden sm:flex w-[30px] h-[30px] rounded-[6px] bg-transparent hover:bg-sunken text-ink-2 items-center justify-center transition-colors shrink-0"
                 >
                   {theme === 'night' ? (
                     <Sun className="w-[14px] h-[14px]" />
@@ -2087,7 +2113,7 @@ export default function App() {
                     onClick={() => setZenMode(true)}
                     title="Fullscreen artifact view (Esc to exit)"
                     aria-label="Fullscreen artifact view"
-                    className="w-[30px] h-[30px] rounded-[6px] bg-transparent hover:bg-sunken text-ink-2 flex items-center justify-center transition-colors"
+                    className="hidden sm:flex w-[30px] h-[30px] rounded-[6px] bg-transparent hover:bg-sunken text-ink-2 items-center justify-center transition-colors shrink-0"
                   >
                     <Maximize2 className="w-[14px] h-[14px]" />
                   </button>
@@ -2095,7 +2121,7 @@ export default function App() {
 
                 {/* Version Popover */}
                 {verOpen && (
-                  <div className="absolute top-[38px] right-0 w-[320px] max-h-[420px] overflow-y-auto z-40 bg-raised border border-line rounded-[10px] shadow-[0_6px_16px_rgba(30,36,32,0.12)] p-1.5">
+                  <div className="absolute top-[38px] right-0 w-[min(320px,calc(100vw-24px))] max-h-[min(420px,65dvh)] overflow-y-auto z-40 bg-raised border border-line rounded-[10px] shadow-[0_6px_16px_rgba(30,36,32,0.12)] p-1.5">
                     {[...detail.versions].reverse().map((v) => {
                       const isLatest = v.version === detail.currentVersion;
                       const isViewed = v.version === viewVersion;
@@ -2154,28 +2180,32 @@ export default function App() {
         )}
 
         {/* Historical Version Banner */}
-            {detail && isHistorical && !zenMode && (
-          <div className="flex items-center gap-[10px] px-5 py-2 bg-brass-soft border-b border-brass-line text-[13px] text-[var(--c-banner-ink)] shrink-0">
-            <History className="w-[15px] h-[15px] text-[var(--c-brass-icon)] shrink-0" />
-            <span className="flex-1">
-              Viewing <strong className="font-semibold">v{viewVersion}</strong> of{' '}
-              {detail.currentVersion} · read-only snapshot.
-            </span>
-            {canEdit && (
+        {detail && isHistorical && !zenMode && (
+          <div className="flex flex-wrap items-center gap-2 sm:gap-[10px] px-3 sm:px-5 py-2 bg-brass-soft border-b border-brass-line text-[12px] sm:text-[13px] text-[var(--c-banner-ink)] shrink-0">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              <History className="w-[15px] h-[15px] text-[var(--c-brass-icon)] shrink-0" />
+              <span className="min-w-0">
+                Viewing <strong className="font-semibold">v{viewVersion}</strong> of{' '}
+                {detail.currentVersion} · read-only snapshot.
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5 ml-auto shrink-0">
+              {canEdit && (
+                <button
+                  onClick={() => handleRollback(viewVersion)}
+                  className="h-[26px] px-2.5 rounded-[6px] bg-brass text-[#2A2110] text-[12px] font-semibold flex items-center gap-1.5 hover:opacity-90 whitespace-nowrap"
+                >
+                  <RotateCcw className="w-[12px] h-[12px]" />
+                  <span>Restore as v{detail.currentVersion + 1}</span>
+                </button>
+              )}
               <button
-                onClick={() => handleRollback(viewVersion)}
-                className="h-[26px] px-2.5 rounded-[6px] bg-brass text-[#2A2110] text-[12px] font-semibold flex items-center gap-1.5 hover:opacity-90"
+                onClick={() => setSelectedVersion(detail.currentVersion)}
+                className="h-[26px] px-2.5 rounded-[6px] border border-brass-line bg-raised text-brass-ink text-[12px] font-medium hover:bg-canvas whitespace-nowrap"
               >
-                <RotateCcw className="w-[12px] h-[12px]" />
-                <span>Restore as v{detail.currentVersion + 1}</span>
+                Back to latest
               </button>
-            )}
-            <button
-              onClick={() => setSelectedVersion(detail.currentVersion)}
-              className="h-[26px] px-2.5 rounded-[6px] border border-brass-line bg-raised text-brass-ink text-[12px] font-medium hover:bg-canvas"
-            >
-              Back to latest
-            </button>
+            </div>
           </div>
         )}
 
@@ -2202,7 +2232,7 @@ export default function App() {
                 </div>
               ) : (
                 <div
-                  className="flex-1 overflow-y-auto overflow-x-hidden p-6"
+                  className="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-6"
                   style={{
                     background:
                       'var(--color-sunken) radial-gradient(var(--color-line-strong) 1px, transparent 1px) 0 0 / 16px 16px',
@@ -2216,15 +2246,15 @@ export default function App() {
                     }}
                   >
                     <div className="h-[30px] px-3 bg-raised border-b border-line flex items-center justify-between font-mono text-[11px] text-ink-3">
-                      <span className="flex items-center gap-1.5">
-                        <ShieldCheck className="w-3 h-3 text-[var(--c-live-dot)]" />
-                        <span>
+                      <span className="flex items-center gap-1.5 min-w-0 truncate">
+                        <ShieldCheck className="w-3 h-3 text-[var(--c-live-dot)] shrink-0" />
+                        <span className="truncate">
                           {detail.slug}@v{viewVersion}
                         </span>
                       </span>
-                      <span>{viewportLabel}</span>
+                      <span className="shrink-0 ml-2">{viewportLabel}</span>
                     </div>
-                    <div className="h-[calc(100vh-120px)]">
+                    <div className="h-[calc(100dvh-140px)]">
                       <SandboxRenderer
                         key={`${detail.id}-${viewVersion}-${reloadNonce}`}
                         artifactId={detail.id}
@@ -2246,9 +2276,9 @@ export default function App() {
             {/* CODE TAB */}
             {activeTab === 'code' && (
               <div className="flex-1 min-h-0 flex flex-col bg-raised">
-                <div className="h-[34px] px-5 border-b border-line bg-canvas flex items-center gap-2 font-mono text-[12px] text-ink-2 shrink-0">
+                <div className="h-[34px] px-3 sm:px-5 border-b border-line bg-canvas flex items-center gap-2 font-mono text-[11.5px] sm:text-[12px] text-ink-2 shrink-0">
                   <FileCode className="w-[14px] h-[14px] text-sage shrink-0" />
-                  <span className="flex-1 truncate">{displayFilePath}</span>
+                  <span className="flex-1 truncate min-w-0">{displayFilePath}</span>
                   <span className="text-ink-3 shrink-0 whitespace-nowrap">
                     {lineCount} lines · {detail.language || detailType.ext}
                   </span>
@@ -2257,7 +2287,7 @@ export default function App() {
                 <div className="flex-1 min-h-0 overflow-auto flex items-start bg-raised">
                   <pre
                     aria-hidden="true"
-                    className="m-0 pt-4 pr-3 pb-4 pl-5 font-mono text-[13px] leading-[20px] text-ink-4 text-right select-none sticky left-0 bg-raised min-h-full box-border"
+                    className="m-0 pt-4 pr-2 sm:pr-3 pb-4 pl-3 sm:pl-5 font-mono text-[12px] sm:text-[13px] leading-[20px] text-ink-4 text-right select-none sticky left-0 bg-raised min-h-full box-border"
                   >
                     {lineGutter}
                   </pre>
@@ -2268,28 +2298,30 @@ export default function App() {
                     spellCheck={false}
                     rows={lineCount}
                     aria-label="Source editor"
-                    className="flex-1 min-w-0 border-0 outline-none resize-none pt-4 pr-5 pb-4 pl-2 font-mono text-[13px] leading-[20px] bg-transparent text-ink whitespace-pre overflow-hidden"
+                    className="flex-1 min-w-0 border-0 outline-none resize-none pt-4 pr-3 sm:pr-5 pb-4 pl-2 font-mono text-[12px] sm:text-[13px] leading-[20px] bg-transparent text-ink whitespace-pre overflow-x-auto overflow-y-hidden"
                   />
                 </div>
 
-                <div className="px-5 py-2.5 border-t border-line bg-canvas flex items-center gap-2.5 shrink-0 flex-wrap">
+                <div className="px-3 sm:px-5 py-2.5 border-t border-line bg-canvas flex items-center gap-2 sm:gap-2.5 shrink-0 flex-wrap">
                   <span
-                    className={`flex items-center gap-1.5 text-[12px] min-w-[160px] ${
+                    className={`flex items-center gap-1.5 text-[12px] min-w-0 w-full sm:w-auto ${
                       isDirty ? 'text-brass-ink' : 'text-ink-2'
                     }`}
                   >
                     <span
-                      className="w-[7px] h-[7px] rounded-full"
+                      className="w-[7px] h-[7px] rounded-full shrink-0"
                       style={{
                         background:
                           isDirty || isHistorical ? '#C8A96B' : '#8FA28A',
                       }}
                     />
-                    {isHistorical
-                      ? `Read-only · v${viewVersion}`
-                      : isDirty
-                      ? 'Unsaved changes'
-                      : `No changes since v${detail.currentVersion}`}
+                    <span className="truncate">
+                      {isHistorical
+                        ? `Read-only · v${viewVersion}`
+                        : isDirty
+                        ? 'Unsaved changes'
+                        : `No changes since v${detail.currentVersion}`}
+                    </span>
                   </span>
 
                   <input
@@ -2297,30 +2329,32 @@ export default function App() {
                     onChange={(e) => setCommitSummary(e.target.value)}
                     placeholder="Describe this version (optional)"
                     disabled={!isDirty}
-                    className="flex-1 min-w-[200px] h-[32px] px-2.5 rounded-[6px] border border-line-strong bg-raised text-[13px] focus-moss disabled:opacity-60"
+                    className="w-full sm:w-auto sm:flex-1 min-w-0 sm:min-w-[180px] h-[32px] px-2.5 rounded-[6px] border border-line-strong bg-raised text-[13px] focus-moss disabled:opacity-60"
                   />
 
-                  <button
-                    onClick={() => {
-                      setDraftCode(versionContent);
-                      setCommitSummary('');
-                    }}
-                    disabled={!isDirty}
-                    className="h-[32px] px-3 rounded-[6px] bg-transparent hover:bg-sunken text-ink-2 text-[13px] font-medium disabled:opacity-40"
-                  >
-                    Discard
-                  </button>
+                  <div className="flex items-center gap-2 ml-auto shrink-0">
+                    <button
+                      onClick={() => {
+                        setDraftCode(versionContent);
+                        setCommitSummary('');
+                      }}
+                      disabled={!isDirty}
+                      className="h-[32px] px-3 rounded-[6px] bg-transparent hover:bg-sunken text-ink-2 text-[13px] font-medium disabled:opacity-40"
+                    >
+                      Discard
+                    </button>
 
-                  <button
-                    onClick={handleSaveIteration}
-                    disabled={!isDirty || !canEdit}
-                    className="h-[32px] px-3.5 rounded-[6px] bg-sage hover:bg-sage-hover text-canvas text-[13px] font-medium flex items-center gap-2 disabled:opacity-40"
-                  >
-                    <span>Save as v{detail.currentVersion + 1}</span>
-                    <kbd className="font-mono text-[11px] bg-canvas/15 rounded-[3px] px-1">
-                      ⌘S
-                    </kbd>
-                  </button>
+                    <button
+                      onClick={handleSaveIteration}
+                      disabled={!isDirty || !canEdit}
+                      className="h-[32px] px-3.5 rounded-[6px] bg-sage hover:bg-sage-hover text-canvas text-[13px] font-medium flex items-center gap-2 disabled:opacity-40 whitespace-nowrap"
+                    >
+                      <span>Save as v{detail.currentVersion + 1}</span>
+                      <kbd className="hidden sm:inline font-mono text-[11px] bg-canvas/15 rounded-[3px] px-1">
+                        ⌘S
+                      </kbd>
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
@@ -2342,28 +2376,28 @@ export default function App() {
 
             {/* STATE / STORAGE TAB */}
             {activeTab === 'storage' && (
-              <div className="flex-1 overflow-auto p-6">
+              <div className="flex-1 overflow-auto p-3 sm:p-6">
                 <div className="max-w-[880px] mx-auto flex flex-col gap-4">
-                  <div className="flex items-end justify-between gap-4 flex-wrap">
-                    <div className="flex flex-col gap-1">
+                  <div className="flex items-end justify-between gap-3 flex-wrap">
+                    <div className="flex flex-col gap-1 min-w-0">
                       <h2 className="m-0 text-[14px] font-semibold text-ink">
                         window.storage
                       </h2>
                       <p className="m-0 text-[13px] text-ink-2 max-w-[560px]">
                         Persistent key-value state for{' '}
-                        <code className="font-mono text-[12px] bg-sunken rounded-[4px] px-[5px] py-[1px]">
+                        <code className="font-mono text-[12px] bg-sunken rounded-[4px] px-[5px] py-[1px] break-all">
                           {detail.slug}
                         </code>
                         .
                       </p>
                     </div>
-                    <span className="font-mono text-[12px] text-ink-3">
+                    <span className="font-mono text-[12px] text-ink-3 shrink-0">
                       {formatBytes(totalStorageBytes)} of 20 MB
                     </span>
                   </div>
 
                   <div className="border border-line rounded-[10px] overflow-hidden bg-raised">
-                    <div className="grid grid-cols-[200px_minmax(0,1fr)_80px_40px] gap-3 px-3.5 py-2 bg-canvas border-b border-line font-mono text-[11px] tracking-[0.06em] uppercase text-ink-3">
+                    <div className="hidden sm:grid sm:grid-cols-[minmax(130px,180px)_minmax(0,1fr)_72px_36px] md:grid-cols-[200px_minmax(0,1fr)_80px_40px] gap-3 px-3.5 py-2 bg-canvas border-b border-line font-mono text-[11px] tracking-[0.06em] uppercase text-ink-3">
                       <span>Key</span>
                       <span>Value</span>
                       <span className="text-right">Size</span>
@@ -2390,22 +2424,39 @@ export default function App() {
                         return (
                           <div
                             key={entry.key}
-                            className="grid grid-cols-[200px_minmax(0,1fr)_80px_40px] gap-3 px-3.5 py-3 border-b border-line items-start"
+                            className="flex flex-col gap-2 sm:grid sm:grid-cols-[minmax(130px,180px)_minmax(0,1fr)_72px_36px] md:grid-cols-[200px_minmax(0,1fr)_80px_40px] sm:gap-3 px-3.5 py-3 border-b border-line sm:items-start"
                           >
-                            <span className="font-mono text-[12.5px] font-medium text-sage-hover break-all">
-                              {entry.key}
-                            </span>
+                            <div className="flex items-center justify-between gap-2 sm:contents">
+                              <span className="font-mono text-[12.5px] font-medium text-sage-hover break-all min-w-0">
+                                {entry.key}
+                              </span>
+                              <div className="flex items-center gap-1.5 shrink-0 sm:hidden">
+                                <span className="font-mono text-[11px] text-ink-3">
+                                  {formatBytes(byteLen)}
+                                </span>
+                                <button
+                                  disabled={!canEdit}
+                                  onClick={() => handleDeleteStorageKey(entry.key)}
+                                  title="Delete key"
+                                  aria-label="Delete key"
+                                  className="w-[28px] h-[28px] rounded-[6px] bg-transparent hover:bg-danger-soft text-ink-3 hover:text-danger-ink flex items-center justify-center transition-colors"
+                                >
+                                  <Trash2 className="w-[14px] h-[14px]" />
+                                </button>
+                              </div>
+                            </div>
                             <pre className="m-0 font-mono text-[12px] leading-[18px] whitespace-pre-wrap break-all text-ink bg-canvas rounded-[6px] px-2.5 py-2 max-h-[180px] overflow-auto">
                               {pretty}
                             </pre>
-                            <span className="font-mono text-[12px] text-ink-3 text-right">
+                            <span className="hidden sm:block font-mono text-[12px] text-ink-3 text-right">
                               {formatBytes(byteLen)}
                             </span>
                             <button
                               disabled={!canEdit}
                               onClick={() => handleDeleteStorageKey(entry.key)}
                               title="Delete key"
-                              className="w-[28px] h-[28px] rounded-[6px] bg-transparent hover:bg-danger-soft text-ink-3 hover:text-danger-ink flex items-center justify-center transition-colors"
+                              aria-label="Delete key"
+                              className="hidden sm:flex w-[28px] h-[28px] rounded-[6px] bg-transparent hover:bg-danger-soft text-ink-3 hover:text-danger-ink items-center justify-center transition-colors"
                             >
                               <Trash2 className="w-[14px] h-[14px]" />
                             </button>
@@ -2416,24 +2467,26 @@ export default function App() {
 
                     <form
                       onSubmit={handleAddStorageEntry}
-                      className="grid grid-cols-[200px_minmax(0,1fr)_auto] gap-3 px-3.5 py-3 bg-canvas items-center"
+                      className="grid grid-cols-1 sm:grid-cols-[minmax(130px,180px)_minmax(0,1fr)_auto] md:grid-cols-[200px_minmax(0,1fr)_auto] gap-2.5 sm:gap-3 px-3.5 py-3 bg-canvas sm:items-center"
                     >
                       <input
                         value={newStorageKey}
                         onChange={(e) => setNewStorageKey(e.target.value)}
                         placeholder="key"
+                        aria-label="New key"
                         className="h-[32px] px-2.5 rounded-[6px] border border-line-strong bg-raised font-mono text-[12.5px] focus-moss min-w-0"
                       />
                       <input
                         value={newStorageValue}
                         onChange={(e) => setNewStorageValue(e.target.value)}
                         placeholder="value · string or JSON"
+                        aria-label="New value"
                         className="h-[32px] px-2.5 rounded-[6px] border border-line-strong bg-raised font-mono text-[12.5px] focus-moss min-w-0"
                       />
                       <button
                         type="submit"
                         disabled={!newStorageKey.trim() || !canEdit}
-                        className="h-[32px] px-3.5 rounded-[6px] bg-sage hover:bg-sage-hover text-canvas text-[13px] font-medium disabled:opacity-40 transition"
+                        className="h-[32px] px-3.5 rounded-[6px] bg-sage hover:bg-sage-hover text-canvas text-[13px] font-medium disabled:opacity-40 transition w-full sm:w-auto"
                       >
                         Set key
                       </button>
@@ -2478,60 +2531,72 @@ export default function App() {
           onClick={(e) => {
             if (e.target === e.currentTarget) setWikiModalOpen(false);
           }}
-          className="fixed inset-0 z-50 bg-[rgba(30,36,32,0.40)] flex justify-center items-start pt-10 px-6"
+          className="fixed inset-0 z-50 bg-[rgba(30,36,32,0.40)] flex justify-center items-start pt-4 sm:pt-10 px-3 sm:px-6 pb-4"
         >
-          <div className="w-[820px] max-w-full max-h-[84vh] bg-raised border border-line rounded-[12px] shadow-[0_14px_38px_rgba(30,36,32,0.18)] flex flex-col overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-line flex items-center justify-between gap-3 shrink-0 bg-canvas">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <span className="w-[30px] h-[30px] rounded-[7px] bg-sage-soft text-sage border border-[var(--c-sage-border)] flex items-center justify-center shrink-0">
-                  <BookOpen className="w-[15px] h-[15px]" />
-                </span>
-                <div className="min-w-0 flex flex-col">
-                  <span className="text-[14.5px] font-semibold text-ink truncate">
-                    MyArtifact LLM Wiki Governance (Karpathy Pattern)
+          <div className="w-[820px] max-w-full max-h-[90dvh] sm:max-h-[84dvh] bg-raised border border-line rounded-[12px] shadow-[0_14px_38px_rgba(30,36,32,0.18)] flex flex-col overflow-hidden">
+            <div className="px-3.5 sm:px-5 py-3 border-b border-line flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 shrink-0 bg-canvas">
+              <div className="flex items-center justify-between gap-2 min-w-0 w-full sm:w-auto sm:flex-1">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="w-[30px] h-[30px] rounded-[7px] bg-sage-soft text-sage border border-[var(--c-sage-border)] flex items-center justify-center shrink-0">
+                    <BookOpen className="w-[15px] h-[15px]" />
                   </span>
-                  <span className="font-mono text-[11px] text-ink-3 truncate">
-                    {wikiTab === 'index'
-                      ? wikiData?.indexFilePath || '~/.myartifact/index.md'
-                      : wikiData?.logFilePath || '~/.myartifact/log.md'}
-                  </span>
+                  <div className="min-w-0 flex flex-col">
+                    <span className="text-[13.5px] sm:text-[14.5px] font-semibold text-ink truncate">
+                      MyArtifact LLM Wiki Governance (Karpathy Pattern)
+                    </span>
+                    <span className="font-mono text-[11px] text-ink-3 truncate">
+                      {wikiTab === 'index'
+                        ? wikiData?.indexFilePath || '~/.myartifact/index.md'
+                        : wikiData?.logFilePath || '~/.myartifact/log.md'}
+                    </span>
+                  </div>
                 </div>
+                <button
+                  onClick={() => setWikiModalOpen(false)}
+                  aria-label="Close modal"
+                  className="sm:hidden w-[28px] h-[28px] rounded-[6px] bg-transparent hover:bg-sunken text-ink-2 flex items-center justify-center shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
-                <div className="inline-flex rounded-[6px] bg-sunken p-[2px] border border-line">
+              <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+                <div className="inline-flex w-full sm:w-auto rounded-[6px] bg-sunken p-[2px] border border-line">
                   <button
                     onClick={() => setWikiTab('index')}
-                    className={`h-[26px] px-2.5 rounded-[4px] font-mono text-[11.5px] font-medium transition-colors ${
+                    className={`flex-1 sm:flex-initial justify-center h-[26px] px-2.5 rounded-[4px] font-mono text-[11.5px] font-medium transition-colors flex items-center gap-1 whitespace-nowrap ${
                       wikiTab === 'index'
                         ? 'bg-raised text-ink shadow-[0_1px_2px_rgba(30,36,32,0.06)]'
                         : 'text-ink-3 hover:text-ink-2'
                     }`}
                   >
-                    index.md (Catalog)
+                    <span>index.md</span>
+                    <span className="hidden sm:inline">(Catalog)</span>
                   </button>
                   <button
                     onClick={() => setWikiTab('log')}
-                    className={`h-[26px] px-2.5 rounded-[4px] font-mono text-[11.5px] font-medium transition-colors ${
+                    className={`flex-1 sm:flex-initial justify-center h-[26px] px-2.5 rounded-[4px] font-mono text-[11.5px] font-medium transition-colors flex items-center gap-1 whitespace-nowrap ${
                       wikiTab === 'log'
                         ? 'bg-raised text-ink shadow-[0_1px_2px_rgba(30,36,32,0.06)]'
                         : 'text-ink-3 hover:text-ink-2'
                     }`}
                   >
-                    log.md (Audit Trail)
+                    <span>log.md</span>
+                    <span className="hidden sm:inline">(Audit Trail)</span>
                   </button>
                 </div>
 
                 <button
                   onClick={() => setWikiModalOpen(false)}
-                  className="w-[28px] h-[28px] rounded-[6px] bg-transparent hover:bg-sunken text-ink-2 flex items-center justify-center"
+                  aria-label="Close modal"
+                  className="hidden sm:flex w-[28px] h-[28px] rounded-[6px] bg-transparent hover:bg-sunken text-ink-2 items-center justify-center shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-5 flex flex-col gap-4">
+            <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 flex flex-col gap-4">
               {wikiTab === 'index' && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                   {artifactsByCategory.map(([cat, items]) => (
@@ -2539,12 +2604,12 @@ export default function App() {
                       key={cat}
                       className="p-3 rounded-[8px] border border-line bg-canvas flex flex-col gap-2"
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="font-mono text-[12px] font-semibold text-sage flex items-center gap-1.5">
-                          <FolderOpen className="w-3.5 h-3.5" />
-                          {cat}
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-[12px] font-semibold text-sage flex items-center gap-1.5 min-w-0 truncate">
+                          <FolderOpen className="w-3.5 h-3.5 shrink-0" />
+                          <span className="truncate">{cat}</span>
                         </span>
-                        <span className="font-mono text-[11px] text-ink-3 px-1.5 rounded bg-sunken">
+                        <span className="font-mono text-[11px] text-ink-3 px-1.5 rounded bg-sunken shrink-0">
                           {items.length}
                         </span>
                       </div>
@@ -2580,8 +2645,8 @@ export default function App() {
               )}
 
               <div className="rounded-[8px] border border-line bg-canvas overflow-hidden">
-                <div className="px-3.5 py-2 border-b border-line bg-sunken flex items-center justify-between">
-                  <span className="font-mono text-[11.5px] font-semibold text-ink-2">
+                <div className="px-3.5 py-2 border-b border-line bg-sunken flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-[11.5px] font-semibold text-ink-2 min-w-0 truncate">
                     Raw Markdown ({wikiTab === 'index' ? 'index.md' : 'log.md'}) — Read by Agents via `myartifact index`
                   </span>
                   <button
@@ -2597,13 +2662,13 @@ export default function App() {
                         // ignore
                       }
                     }}
-                    className="h-[24px] px-2 rounded bg-raised border border-line text-[11px] font-mono text-ink-2 hover:text-ink flex items-center gap-1"
+                    className="h-[24px] px-2 rounded bg-raised border border-line text-[11px] font-mono text-ink-2 hover:text-ink flex items-center gap-1 shrink-0"
                   >
                     <Copy className="w-3 h-3" />
                     Copy
                   </button>
                 </div>
-                <pre className="m-0 p-3.5 font-mono text-[12px] leading-[1.55] text-ink whitespace-pre-wrap overflow-x-auto max-h-[340px]">
+                <pre className="m-0 p-3.5 font-mono text-[12px] leading-[1.55] text-ink whitespace-pre-wrap break-words overflow-x-auto max-h-[340px]">
                   {wikiTab === 'index'
                     ? wikiData?.indexMarkdown || 'Loading index.md…'
                     : wikiData?.logMarkdown || 'Loading log.md…'}
@@ -2618,10 +2683,10 @@ export default function App() {
         {toast && (
           <div
             role="status"
-            className="fixed left-1/2 bottom-6 -translate-x-1/2 z-70 flex items-center gap-2.5 px-3.5 py-2.5 rounded-[10px] bg-ink text-canvas text-[13px] shadow-[0_6px_16px_rgba(30,36,32,0.24)] animate-toast-in"
+            className="fixed left-1/2 bottom-6 -translate-x-1/2 z-70 max-w-[calc(100vw-24px)] flex items-center gap-2.5 px-3.5 py-2.5 rounded-[10px] bg-ink text-canvas text-[13px] shadow-[0_6px_16px_rgba(30,36,32,0.24)] animate-toast-in"
           >
-            <Check className="w-[15px] h-[15px] text-[#C7D3C0]" />
-            <span>{toast}</span>
+            <Check className="w-[15px] h-[15px] text-[#C7D3C0] shrink-0" />
+            <span className="truncate">{toast}</span>
           </div>
         )}
         {isCloudMode && activeWorkspaceId && (
@@ -2640,9 +2705,21 @@ export default function App() {
   }
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-canvas text-[13px] text-ink">
+    <div className="flex h-dvh w-full relative overflow-hidden bg-canvas text-[13px] text-ink">
+      {sidebarOpen && (
+        <div
+          aria-hidden="true"
+          onClick={() => setSidebarOpen(false)}
+          className="fixed inset-0 z-30 bg-[rgba(30,36,32,0.38)] backdrop-blur-[1px] lg:hidden"
+        />
+      )}
+
       {/* Sidebar */}
-      <aside className="w-[272px] shrink-0 border-r border-line bg-canvas flex flex-col min-h-0">
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 w-[min(300px,86vw)] lg:static lg:z-auto lg:w-[272px] shrink-0 border-r border-line bg-canvas flex flex-col min-h-0 transition-transform duration-200 ease-out shadow-[0_12px_36px_rgba(30,36,32,0.22)] lg:shadow-none ${
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        }`}
+      >
         {/* 1. Brand row */}
         <div className="h-[56px] pl-4 pr-3 flex items-center justify-between border-b border-line shrink-0">
           <div className="flex items-center gap-[10px] min-w-0">
@@ -2704,6 +2781,14 @@ export default function App() {
               <Plus className="w-[14px] h-[14px]" />
               New
             </button>
+            <button
+              onClick={() => setSidebarOpen(false)}
+              title="Close sidebar"
+              aria-label="Close sidebar"
+              className="lg:hidden w-[28px] h-[28px] rounded-[6px] bg-transparent hover:bg-sunken text-ink-2 flex items-center justify-center transition-colors"
+            >
+              <X className="w-[15px] h-[15px]" />
+            </button>
           </div>
         </div>
 
@@ -2718,6 +2803,7 @@ export default function App() {
               setSelectedId(null);
               setDetail(null);
               setSelectedBatchIds(new Set());
+              setSidebarOpen(false);
             }}
             onWorkspaceCreated={(ws) => {
               setWorkspaces((prev) => [...prev, ws]);
@@ -2725,6 +2811,7 @@ export default function App() {
               setSelectedId(null);
               setDetail(null);
               setSelectedBatchIds(new Set());
+              setSidebarOpen(false);
             }}
             onLoggedOut={() => {
               setAuthUser(null);
@@ -2732,6 +2819,7 @@ export default function App() {
               setActiveWorkspaceId(null);
               setDetail(null);
               setArtifacts([]);
+              setSidebarOpen(false);
             }}
           />
         )}
@@ -2740,6 +2828,7 @@ export default function App() {
         <div className="pt-3 px-3 pb-2 flex flex-col gap-2 shrink-0 border-b border-line">
           <button
             onClick={() => {
+              setSidebarOpen(false);
               setVerOpen(false);
               setMenuOpen(false);
               setQuery('');
@@ -2953,6 +3042,7 @@ export default function App() {
                                     <button
                                       onClick={() => {
                                         setSelectedId(item.id);
+                                        setSidebarOpen(false);
                                         setVerOpen(false);
                                         setMenuOpen(false);
                                       }}
@@ -3019,6 +3109,7 @@ export default function App() {
                     <button
                       onClick={() => {
                         setSelectedId(item.id);
+                        setSidebarOpen(false);
                         setVerOpen(false);
                         setMenuOpen(false);
                       }}
@@ -3073,13 +3164,14 @@ export default function App() {
                 Clear
               </button>
               <button
-                onClick={() =>
+                onClick={() => {
+                  setSidebarOpen(false);
                   setShareModalTarget({
                     kind: 'artifacts',
                     artifactIds: Array.from(selectedBatchIds),
                     label: `${selectedBatchIds.size} artifacts`,
-                  })
-                }
+                  });
+                }}
                 className="h-[26px] px-2.5 rounded-[6px] bg-sage hover:bg-sage-hover text-canvas text-[11.5px] font-medium flex items-center gap-1"
               >
                 <Share2 className="w-3 h-3" />
@@ -3095,16 +3187,26 @@ export default function App() {
         {detail ? (
           <>
             {/* Main Header */}
-            <header className="pt-[10px] px-5 pb-0 border-b border-line bg-raised flex flex-col gap-[10px] shrink-0">
+            <header className="pt-[8px] sm:pt-[10px] px-3 sm:px-5 pb-0 border-b border-line bg-raised flex flex-col gap-[8px] sm:gap-[10px] shrink-0">
               {/* Row 1 */}
-              <div className="flex items-center justify-between gap-4 pt-1">
-                <div className="min-w-0 flex items-center gap-[10px]">
+              <div className="flex items-center justify-between gap-2 sm:gap-4 pt-1">
+                <div className="min-w-0 flex-1 overflow-hidden flex items-center gap-2 sm:gap-[10px]">
+                  <button
+                    type="button"
+                    onClick={() => setSidebarOpen((v) => !v)}
+                    title="Toggle artifacts sidebar"
+                    aria-label="Toggle artifacts sidebar"
+                    aria-expanded={sidebarOpen}
+                    className="lg:hidden w-[32px] h-[32px] rounded-[6px] border border-line bg-canvas hover:bg-sunken text-ink-2 hover:text-ink flex items-center justify-center shrink-0 transition-colors"
+                  >
+                    <PanelLeft className="w-[15px] h-[15px]" />
+                  </button>
                   {detailIconSvg && (
                     <span className="w-[26px] h-[26px] rounded-[6px] overflow-hidden flex items-center justify-center shrink-0 shadow-[0_1px_2px_rgba(30,36,32,0.10)]">
                       <img src={svgToDataUri(detailIconSvg)} alt="" className="w-full h-full object-contain" />
                     </span>
                   )}
-                  <h1 className="m-0 text-[17px] leading-[26px] font-semibold tracking-[-0.01em] truncate text-ink">
+                  <h1 className="m-0 text-[15px] sm:text-[17px] leading-[24px] sm:leading-[26px] font-semibold tracking-[-0.01em] truncate text-ink">
                     {detail.title}
                   </h1>
                   {(detail.project || detail.category) && (
@@ -3116,16 +3218,16 @@ export default function App() {
                         )
                       }
                       title={`Filter sidebar by project: ${detail.project}`}
-                      className="hidden md:inline-flex items-center gap-1 font-mono text-[11px] px-2 py-[2px] rounded-[5px] bg-sage-soft hover:bg-sunken text-sage border border-[var(--c-sage-border)] shrink-0 transition-colors"
+                      className="hidden xl:inline-flex items-center gap-1 font-mono text-[11px] px-2 py-[2px] rounded-[5px] bg-sage-soft hover:bg-sunken text-sage border border-[var(--c-sage-border)] max-w-[240px] shrink-0 transition-colors"
                     >
-                      <FolderOpen className="w-[11px] h-[11px]" />
-                      <span>
+                      <FolderOpen className="w-[11px] h-[11px] shrink-0" />
+                      <span className="truncate">
                         {[detail.project, detail.category].filter(Boolean).join(' / ')}
                       </span>
                     </button>
                   )}
                   {detailAgent && (
-                    <span className="inline-flex items-center gap-1.5 text-[12px] text-ink-2 whitespace-nowrap">
+                    <span className="hidden lg:inline-flex items-center gap-1.5 text-[12px] text-ink-2 whitespace-nowrap shrink-0">
                       <span
                         className="w-[7px] h-[7px] rounded-full"
                         style={{ background: detailAgent.dot }}
@@ -3149,12 +3251,12 @@ export default function App() {
                   )}
                 </div>
 
-                <div className="flex items-center gap-1.5 relative shrink-0">
+                <div className="flex items-center gap-1 sm:gap-1.5 relative shrink-0">
                   {/* Open Standalone Claude Artifact Page button */}
                   <button
                     onClick={() => navigateToArtifactPage(detail.slug)}
                     title="Open standalone Claude Artifact page (/artifacts/:slug)"
-                    className="h-[32px] px-[10px] rounded-[6px] border border-line-strong bg-raised hover:bg-sunken text-ink text-[13px] font-medium whitespace-nowrap shrink-0 flex items-center gap-1.5 transition-colors"
+                    className="hidden md:flex h-[32px] px-[10px] rounded-[6px] border border-line-strong bg-raised hover:bg-sunken text-ink text-[13px] font-medium whitespace-nowrap shrink-0 items-center gap-1.5 transition-colors"
                   >
                     <ExternalLink className="w-[14px] h-[14px] text-sage" />
                     <span>Artifact Page</span>
@@ -3167,15 +3269,15 @@ export default function App() {
                       setMenuOpen(false);
                     }}
                     aria-label="Version history"
-                    className={`h-[32px] px-[10px] rounded-[6px] border border-line-strong text-[13px] font-medium whitespace-nowrap shrink-0 flex items-center gap-1.5 hover:bg-sunken transition-colors ${
+                    className={`h-[32px] px-2 sm:px-[10px] rounded-[6px] border border-line-strong text-[12px] sm:text-[13px] font-medium whitespace-nowrap shrink-0 flex items-center gap-1 sm:gap-1.5 hover:bg-sunken transition-colors ${
                       isHistorical ? 'bg-brass-soft' : 'bg-raised'
                     }`}
                   >
                     <History className="w-[14px] h-[14px] text-[var(--c-brass-icon)]" />
                     <span>
-                      v{viewVersion}{' '}
-                      <span className="text-ink-3 font-normal">
-                        of {detail.currentVersion}
+                      v{viewVersion}
+                      <span className="hidden sm:inline text-ink-3 font-normal">
+                        {' '}of {detail.currentVersion}
                       </span>
                     </span>
                     <ChevronDown className="w-3 h-3 text-ink-3" />
@@ -3184,10 +3286,12 @@ export default function App() {
                   {/* Export button */}
                   <button
                     onClick={handleExportHtml}
-                    className="h-[32px] px-3 rounded-[6px] bg-sage hover:bg-sage-hover text-canvas text-[13px] font-medium flex items-center gap-1.5 transition-colors"
+                    title="Download standalone HTML file"
+                    aria-label="Export standalone HTML"
+                    className="h-[32px] px-2.5 sm:px-3 rounded-[6px] bg-sage hover:bg-sage-hover text-canvas text-[13px] font-medium flex items-center gap-1.5 transition-colors shrink-0"
                   >
                     <Download className="w-[14px] h-[14px]" />
-                    Export
+                    <span className="hidden sm:inline">Export</span>
                   </button>
 
                   {isCloudMode && canAdmin && (
@@ -3199,15 +3303,17 @@ export default function App() {
                           label: detail.title,
                         })
                       }
-                      className="h-[32px] px-3 rounded-[6px] border border-line-strong bg-raised hover:bg-sunken text-ink text-[13px] font-medium flex items-center gap-1.5 transition-colors"
+                      title="Share artifact"
+                      aria-label="Share artifact"
+                      className="h-[32px] px-2.5 sm:px-3 rounded-[6px] border border-line-strong bg-raised hover:bg-sunken text-ink text-[13px] font-medium flex items-center gap-1.5 transition-colors shrink-0"
                     >
                       <Share2 className="w-[14px] h-[14px] text-sage" />
-                      <span>Share</span>
+                      <span className="hidden sm:inline">Share</span>
                     </button>
                   )}
 
                   {isCloudMode && !canEdit && (
-                    <span className="h-[26px] px-2 rounded-[5px] bg-sunken text-ink-3 font-mono text-[11px] flex items-center">
+                    <span className="hidden sm:flex h-[26px] px-2 rounded-[5px] bg-sunken text-ink-3 font-mono text-[11px] items-center shrink-0">
                       View only
                     </span>
                   )}
@@ -3220,14 +3326,14 @@ export default function App() {
                     }}
                     title="More"
                     aria-label="More actions"
-                    className="w-[32px] h-[32px] rounded-[6px] bg-transparent hover:bg-sunken text-ink-2 flex items-center justify-center transition-colors"
+                    className="w-[32px] h-[32px] rounded-[6px] bg-transparent hover:bg-sunken text-ink-2 flex items-center justify-center transition-colors shrink-0"
                   >
                     <Ellipsis className="w-4 h-4" />
                   </button>
 
                   {/* Version popover */}
                   {verOpen && (
-                    <div className="absolute top-[38px] right-0 w-[320px] max-h-[420px] overflow-y-auto z-30 bg-raised border border-line rounded-[10px] shadow-[0_6px_16px_rgba(30,36,32,0.10)] p-1.5">
+                    <div className="absolute top-[38px] right-0 w-[min(320px,calc(100vw-24px))] max-h-[min(420px,65dvh)] overflow-y-auto z-30 bg-raised border border-line rounded-[10px] shadow-[0_6px_16px_rgba(30,36,32,0.10)] p-1.5">
                       {[...detail.versions].reverse().map((v) => {
                         const isLatest = v.version === detail.currentVersion;
                         const isViewed = v.version === viewVersion;
@@ -3283,7 +3389,7 @@ export default function App() {
 
                   {/* More menu */}
                   {menuOpen && (
-                    <div className="absolute top-[38px] right-0 w-[220px] z-30 bg-raised border border-line rounded-[10px] shadow-[0_6px_16px_rgba(30,36,32,0.10)] p-1 flex flex-col">
+                    <div className="absolute top-[38px] right-0 w-[min(220px,calc(100vw-24px))] z-30 bg-raised border border-line rounded-[10px] shadow-[0_6px_16px_rgba(30,36,32,0.10)] p-1 flex flex-col">
                       <button
                         onClick={() => {
                           setMenuOpen(false);
@@ -3338,8 +3444,8 @@ export default function App() {
               </div>
 
               {/* Row 2: Tabs & Right Controls */}
-              <div className="flex items-end justify-between gap-3">
-                <div role="tablist" className="flex gap-5">
+              <div className="flex items-end justify-between gap-2 sm:gap-3 min-w-0">
+                <div role="tablist" className="flex gap-3.5 sm:gap-5 overflow-x-auto no-scrollbar min-w-0">
                   {(
                     [
                       { id: 'preview', label: 'Preview', badge: '' },
@@ -3378,7 +3484,7 @@ export default function App() {
                           setMenuOpen(false);
                           setVerOpen(false);
                         }}
-                        className={`h-[36px] p-0 border-0 bg-transparent border-b-2 -mb-px text-[13px] flex items-center gap-1.5 transition-colors ${
+                        className={`h-[36px] p-0 border-0 bg-transparent border-b-2 -mb-px text-[12.5px] sm:text-[13px] flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
                           active
                             ? 'border-sage text-ink font-medium'
                             : 'border-transparent text-ink-2 font-normal hover:text-ink'
@@ -3401,9 +3507,9 @@ export default function App() {
                   })}
                 </div>
 
-                <div className="pb-1.5 flex items-center gap-2">
+                <div className="pb-1.5 flex items-center gap-2 shrink-0">
                   {activeTab === 'preview' && (
-                    <div className="inline-flex p-0.5 bg-sunken rounded-[8px] gap-0.5">
+                    <div className="hidden md:inline-flex p-0.5 bg-sunken rounded-[8px] gap-0.5">
                       {(
                         [
                           {
@@ -3445,14 +3551,15 @@ export default function App() {
                   )}
 
                   {activeTab === 'diff' && (
-                    <label className="flex items-center gap-1.5 text-[12px] text-ink-2 cursor-pointer select-none">
+                    <label className="flex items-center gap-1.5 text-[11.5px] sm:text-[12px] text-ink-2 cursor-pointer select-none whitespace-nowrap shrink-0">
                       <input
                         type="checkbox"
                         checked={hideUnchanged}
                         onChange={(e) => setHideUnchanged(e.target.checked)}
                         className="m-0 accent-[var(--color-sage)]"
                       />
-                      Collapse unchanged
+                      <span className="hidden sm:inline">Collapse unchanged</span>
+                      <span className="sm:hidden">Compact</span>
                     </label>
                   )}
                 </div>
@@ -3461,28 +3568,32 @@ export default function App() {
 
             {/* Historical Banner */}
             {isHistorical && (
-              <div className="flex items-center gap-[10px] px-5 py-2 bg-brass-soft border-b border-brass-line text-[13px] text-[var(--c-banner-ink)] shrink-0">
-                <History className="w-[15px] h-[15px] text-[var(--c-brass-icon)] shrink-0" />
-                <span className="flex-1">
-                  Viewing <strong className="font-semibold">v{viewVersion}</strong>{' '}
-                  of {detail.currentVersion} · read-only. Restoring creates v
-                  {detail.currentVersion + 1}; nothing is overwritten.
-                </span>
-                {canEdit && (
+              <div className="flex flex-wrap items-center gap-2 sm:gap-[10px] px-3 sm:px-5 py-2 bg-brass-soft border-b border-brass-line text-[12px] sm:text-[13px] text-[var(--c-banner-ink)] shrink-0">
+                <div className="flex items-center gap-2 min-w-0 flex-1">
+                  <History className="w-[15px] h-[15px] text-[var(--c-brass-icon)] shrink-0" />
+                  <span className="min-w-0">
+                    Viewing <strong className="font-semibold">v{viewVersion}</strong>{' '}
+                    of {detail.currentVersion} · read-only. Restoring creates v
+                    {detail.currentVersion + 1}; nothing is overwritten.
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5 ml-auto shrink-0">
+                  {canEdit && (
+                    <button
+                      onClick={() => handleRollback(viewVersion)}
+                      className="h-[28px] px-[10px] rounded-[6px] bg-brass text-[#2A2110] text-[12px] font-semibold flex items-center gap-1.5 hover:opacity-90 whitespace-nowrap"
+                    >
+                      <RotateCcw className="w-[13px] h-[13px]" />
+                      <span>Restore v{viewVersion}</span>
+                    </button>
+                  )}
                   <button
-                    onClick={() => handleRollback(viewVersion)}
-                    className="h-[28px] px-[10px] rounded-[6px] bg-brass text-[#2A2110] text-[12px] font-semibold flex items-center gap-1.5 hover:opacity-90"
+                    onClick={() => setSelectedVersion(detail.currentVersion)}
+                    className="h-[28px] px-[10px] rounded-[6px] border border-brass-line bg-raised text-brass-ink text-[12px] font-medium hover:bg-canvas whitespace-nowrap"
                   >
-                    <RotateCcw className="w-[13px] h-[13px]" />
-                    <span>Restore v{viewVersion}</span>
+                    Back to latest
                   </button>
-                )}
-                <button
-                  onClick={() => setSelectedVersion(detail.currentVersion)}
-                  className="h-[28px] px-[10px] rounded-[6px] border border-brass-line bg-raised text-brass-ink text-[12px] font-medium hover:bg-canvas"
-                >
-                  Back to latest
-                </button>
+                </div>
               </div>
             )}
 
@@ -3491,7 +3602,7 @@ export default function App() {
               {/* Preview Tab */}
               {activeTab === 'preview' && (
                 <div
-                  className="flex-1 overflow-y-auto overflow-x-hidden p-6"
+                  className="flex-1 overflow-y-auto overflow-x-hidden p-2.5 sm:p-4 lg:p-6"
                   style={{
                     background:
                       'var(--color-sunken) radial-gradient(var(--color-line-strong) 1px, transparent 1px) 0 0 / 16px 16px',
@@ -3515,7 +3626,7 @@ export default function App() {
                         {viewportLabel}
                       </span>
                     </div>
-                    <div className="min-h-[520px] h-[calc(100vh-170px)]">
+                    <div className="min-h-[340px] sm:min-h-[480px] h-[calc(100dvh-165px)] sm:h-[calc(100dvh-175px)]">
                       {isHistoricalLoading ? (
                         <div className="h-full w-full flex items-center justify-center text-[13px] text-ink-3 bg-canvas">
                           Loading snapshot…
@@ -3544,9 +3655,9 @@ export default function App() {
               {activeTab === 'code' && (
                 <div className="flex-1 min-h-0 flex flex-col bg-raised">
                   {/* Path bar */}
-                  <div className="h-[34px] px-5 border-b border-line bg-canvas flex items-center gap-2 font-mono text-[12px] text-ink-2 shrink-0">
+                  <div className="h-[34px] px-3 sm:px-5 border-b border-line bg-canvas flex items-center gap-2 font-mono text-[11.5px] sm:text-[12px] text-ink-2 shrink-0">
                     <FileCode className="w-[14px] h-[14px] text-sage shrink-0" />
-                    <span className="flex-1 truncate">{displayFilePath}</span>
+                    <span className="flex-1 truncate min-w-0">{displayFilePath}</span>
                     <span className="text-ink-3 shrink-0 whitespace-nowrap">
                       {lineCount} lines · {detail.language || detailType.ext}
                     </span>
@@ -3556,7 +3667,7 @@ export default function App() {
                   <div className="flex-1 min-h-0 overflow-auto flex items-start bg-raised">
                     <pre
                       aria-hidden="true"
-                      className="m-0 pt-4 pr-3 pb-4 pl-5 font-mono text-[13px] leading-[20px] text-ink-4 text-right select-none sticky left-0 bg-raised min-h-full box-border"
+                      className="m-0 pt-4 pr-2 sm:pr-3 pb-4 pl-3 sm:pl-5 font-mono text-[12px] sm:text-[13px] leading-[20px] text-ink-4 text-right select-none sticky left-0 bg-raised min-h-full box-border"
                     >
                       {lineGutter}
                     </pre>
@@ -3567,29 +3678,31 @@ export default function App() {
                       spellCheck={false}
                       rows={lineCount}
                       aria-label="Source editor"
-                      className="flex-1 min-w-0 border-0 outline-none resize-none pt-4 pr-5 pb-4 pl-2 font-mono text-[13px] leading-[20px] bg-transparent text-ink whitespace-pre overflow-hidden"
+                      className="flex-1 min-w-0 border-0 outline-none resize-none pt-4 pr-3 sm:pr-5 pb-4 pl-2 font-mono text-[12px] sm:text-[13px] leading-[20px] bg-transparent text-ink whitespace-pre overflow-x-auto overflow-y-hidden"
                     />
                   </div>
 
                   {/* Commit bar */}
-                  <div className="px-5 py-2.5 border-t border-line bg-canvas flex items-center gap-2.5 shrink-0 flex-wrap">
+                  <div className="px-3 sm:px-5 py-2.5 border-t border-line bg-canvas flex items-center gap-2 sm:gap-2.5 shrink-0 flex-wrap">
                     <span
-                      className={`flex items-center gap-1.5 text-[12px] min-w-[160px] ${
+                      className={`flex items-center gap-1.5 text-[12px] min-w-0 w-full sm:w-auto ${
                         isDirty ? 'text-brass-ink' : 'text-ink-2'
                       }`}
                     >
                       <span
-                        className="w-[7px] h-[7px] rounded-full"
+                        className="w-[7px] h-[7px] rounded-full shrink-0"
                         style={{
                           background:
                             isDirty || isHistorical ? '#C8A96B' : '#8FA28A',
                         }}
                       />
-                      {isHistorical
-                        ? `Read-only · v${viewVersion}`
-                        : isDirty
-                        ? 'Unsaved changes'
-                        : `No changes since v${detail.currentVersion}`}
+                      <span className="truncate">
+                        {isHistorical
+                          ? `Read-only · v${viewVersion}`
+                          : isDirty
+                          ? 'Unsaved changes'
+                          : `No changes since v${detail.currentVersion}`}
+                      </span>
                     </span>
 
                     <input
@@ -3597,30 +3710,32 @@ export default function App() {
                       onChange={(e) => setCommitSummary(e.target.value)}
                       placeholder="Describe this version (optional)"
                       disabled={!isDirty}
-                      className="flex-1 min-w-[200px] h-[32px] px-2.5 rounded-[6px] border border-line-strong bg-raised text-[13px] focus-moss disabled:opacity-60"
+                      className="w-full sm:w-auto sm:flex-1 min-w-0 sm:min-w-[180px] h-[32px] px-2.5 rounded-[6px] border border-line-strong bg-raised text-[13px] focus-moss disabled:opacity-60"
                     />
 
-                    <button
-                      onClick={() => {
-                        setDraftCode(versionContent);
-                        setCommitSummary('');
-                      }}
-                      disabled={!isDirty}
-                      className="h-[32px] px-3 rounded-[6px] bg-transparent hover:bg-sunken text-ink-2 text-[13px] font-medium disabled:opacity-40"
-                    >
-                      Discard
-                    </button>
+                    <div className="flex items-center gap-2 ml-auto shrink-0">
+                      <button
+                        onClick={() => {
+                          setDraftCode(versionContent);
+                          setCommitSummary('');
+                        }}
+                        disabled={!isDirty}
+                        className="h-[32px] px-3 rounded-[6px] bg-transparent hover:bg-sunken text-ink-2 text-[13px] font-medium disabled:opacity-40"
+                      >
+                        Discard
+                      </button>
 
-                    <button
-                      onClick={handleSaveIteration}
-                      disabled={!isDirty || !canEdit}
-                      className="h-[32px] px-3.5 rounded-[6px] bg-sage hover:bg-sage-hover text-canvas text-[13px] font-medium flex items-center gap-2 disabled:opacity-40"
-                    >
-                      <span>Save as v{detail.currentVersion + 1}</span>
-                      <kbd className="font-mono text-[11px] bg-canvas/15 rounded-[3px] px-1">
-                        ⌘S
-                      </kbd>
-                    </button>
+                      <button
+                        onClick={handleSaveIteration}
+                        disabled={!isDirty || !canEdit}
+                        className="h-[32px] px-3.5 rounded-[6px] bg-sage hover:bg-sage-hover text-canvas text-[13px] font-medium flex items-center gap-2 disabled:opacity-40 whitespace-nowrap"
+                      >
+                        <span>Save as v{detail.currentVersion + 1}</span>
+                        <kbd className="hidden sm:inline font-mono text-[11px] bg-canvas/15 rounded-[3px] px-1">
+                          ⌘S
+                        </kbd>
+                      </button>
+                    </div>
                   </div>
                 </div>
               )}
@@ -3642,10 +3757,10 @@ export default function App() {
 
               {/* State Tab */}
               {activeTab === 'storage' && (
-                <div className="flex-1 overflow-auto p-6">
+                <div className="flex-1 overflow-auto p-3 sm:p-6">
                   <div className="max-w-[880px] mx-auto flex flex-col gap-4">
-                    <div className="flex items-end justify-between gap-4 flex-wrap">
-                      <div className="flex flex-col gap-1">
+                    <div className="flex items-end justify-between gap-3 flex-wrap">
+                      <div className="flex flex-col gap-1 min-w-0">
                         <h2 className="m-0 text-[14px] font-semibold text-ink">
                           window.storage
                         </h2>
@@ -3661,13 +3776,13 @@ export default function App() {
                           .
                         </p>
                       </div>
-                      <span className="font-mono text-[12px] text-ink-3">
+                      <span className="font-mono text-[12px] text-ink-3 shrink-0">
                         {formatBytes(totalStorageBytes)} of 20 MB
                       </span>
                     </div>
 
                     <div className="border border-line rounded-[10px] overflow-hidden bg-raised">
-                      <div className="grid grid-cols-[200px_minmax(0,1fr)_80px_40px] gap-3 px-3.5 py-2 bg-canvas border-b border-line font-mono text-[11px] tracking-[0.06em] uppercase text-ink-3">
+                      <div className="hidden sm:grid sm:grid-cols-[minmax(130px,180px)_minmax(0,1fr)_72px_36px] md:grid-cols-[200px_minmax(0,1fr)_80px_40px] gap-3 px-3.5 py-2 bg-canvas border-b border-line font-mono text-[11px] tracking-[0.06em] uppercase text-ink-3">
                         <span>Key</span>
                         <span>Value</span>
                         <span className="text-right">Size</span>
@@ -3698,23 +3813,39 @@ export default function App() {
                           return (
                             <div
                               key={entry.key}
-                              className="grid grid-cols-[200px_minmax(0,1fr)_80px_40px] gap-3 px-3.5 py-3 border-b border-line items-start"
+                              className="flex flex-col gap-2 sm:grid sm:grid-cols-[minmax(130px,180px)_minmax(0,1fr)_72px_36px] md:grid-cols-[200px_minmax(0,1fr)_80px_40px] sm:gap-3 px-3.5 py-3 border-b border-line sm:items-start"
                             >
-                              <span className="font-mono text-[12.5px] font-medium text-sage-hover break-all">
-                                {entry.key}
-                              </span>
+                              <div className="flex items-center justify-between gap-2 sm:contents">
+                                <span className="font-mono text-[12.5px] font-medium text-sage-hover break-all min-w-0">
+                                  {entry.key}
+                                </span>
+                                <div className="flex items-center gap-1.5 shrink-0 sm:hidden">
+                                  <span className="font-mono text-[11px] text-ink-3">
+                                    {formatBytes(byteLen)}
+                                  </span>
+                                  <button
+                                    disabled={!canEdit}
+                                    onClick={() => handleDeleteStorageKey(entry.key)}
+                                    title="Delete key"
+                                    aria-label="Delete key"
+                                    className="w-[28px] h-[28px] rounded-[6px] bg-transparent hover:bg-danger-soft text-ink-3 hover:text-danger-ink flex items-center justify-center transition-colors"
+                                  >
+                                    <Trash2 className="w-[14px] h-[14px]" />
+                                  </button>
+                                </div>
+                              </div>
                               <pre className="m-0 font-mono text-[12px] leading-[18px] whitespace-pre-wrap break-all text-ink bg-canvas rounded-[6px] px-2.5 py-2 max-h-[180px] overflow-auto">
                                 {pretty}
                               </pre>
-                              <span className="font-mono text-[12px] text-ink-3 text-right">
+                              <span className="hidden sm:block font-mono text-[12px] text-ink-3 text-right">
                                 {formatBytes(byteLen)}
                               </span>
                               <button
                                 disabled={!canEdit}
-                              onClick={() => handleDeleteStorageKey(entry.key)}
+                                onClick={() => handleDeleteStorageKey(entry.key)}
                                 title="Delete key"
                                 aria-label="Delete key"
-                                className="w-[28px] h-[28px] rounded-[6px] bg-transparent hover:bg-danger-soft text-ink-3 hover:text-danger-ink flex items-center justify-center transition-colors"
+                                className="hidden sm:flex w-[28px] h-[28px] rounded-[6px] bg-transparent hover:bg-danger-soft text-ink-3 hover:text-danger-ink items-center justify-center transition-colors"
                               >
                                 <Trash2 className="w-[14px] h-[14px]" />
                               </button>
@@ -3725,7 +3856,7 @@ export default function App() {
 
                       <form
                         onSubmit={handleAddStorageEntry}
-                        className="grid grid-cols-[200px_minmax(0,1fr)_auto] gap-3 px-3.5 py-3 bg-canvas items-center"
+                        className="grid grid-cols-1 sm:grid-cols-[minmax(130px,180px)_minmax(0,1fr)_auto] md:grid-cols-[200px_minmax(0,1fr)_auto] gap-2.5 sm:gap-3 px-3.5 py-3 bg-canvas sm:items-center"
                       >
                         <input
                           value={newStorageKey}
@@ -3744,7 +3875,7 @@ export default function App() {
                         <button
                           type="submit"
                           disabled={!newStorageKey.trim() || !canEdit}
-                          className="h-[32px] px-3.5 rounded-[6px] bg-sage hover:bg-sage-hover text-canvas text-[13px] font-medium disabled:opacity-40 transition"
+                          className="h-[32px] px-3.5 rounded-[6px] bg-sage hover:bg-sage-hover text-canvas text-[13px] font-medium disabled:opacity-40 transition w-full sm:w-auto"
                         >
                           Set key
                         </button>
@@ -3757,27 +3888,44 @@ export default function App() {
           </>
         ) : (
           /* Empty Main State */
-          <div className="flex-1 flex items-center justify-center p-6">
-            <div className="max-w-[380px] text-center flex flex-col gap-3 items-center">
-              <div className="w-[44px] h-[44px] rounded-[10px] bg-sage-soft text-sage flex items-center justify-center">
-                <Layers className="w-[22px] h-[22px]" />
-              </div>
-              <div className="text-[16px] font-semibold text-ink">
-                No artifact open
-              </div>
-              <div className="text-[13px] text-ink-2 leading-[1.55]">
-                Ask any connected assistant to create one, drop a file into{' '}
-                <code className="font-mono text-[12px]">
-                  ~/.myartifact/dropzone
-                </code>
-                , or start from scratch.
-              </div>
+          <div className="flex-1 flex flex-col min-h-0">
+            <div className="lg:hidden h-[52px] px-3 border-b border-line bg-raised flex items-center gap-2.5 shrink-0">
               <button
-                onClick={() => openCreateModal('blank')}
-                className="h-[32px] px-3.5 rounded-[6px] bg-sage hover:bg-sage-hover text-canvas text-[13px] font-medium transition-colors"
+                type="button"
+                onClick={() => setSidebarOpen((v) => !v)}
+                title="Toggle artifacts sidebar"
+                aria-label="Toggle artifacts sidebar"
+                aria-expanded={sidebarOpen}
+                className="w-[32px] h-[32px] rounded-[6px] border border-line bg-canvas hover:bg-sunken text-ink-2 hover:text-ink flex items-center justify-center shrink-0 transition-colors"
               >
-                New artifact
+                <PanelLeft className="w-[15px] h-[15px]" />
               </button>
+              <span className="font-semibold text-[14px] text-ink truncate">
+                MyArtifact Studio
+              </span>
+            </div>
+            <div className="flex-1 flex items-center justify-center p-6">
+              <div className="max-w-[380px] text-center flex flex-col gap-3 items-center">
+                <div className="w-[44px] h-[44px] rounded-[10px] bg-sage-soft text-sage flex items-center justify-center">
+                  <Layers className="w-[22px] h-[22px]" />
+                </div>
+                <div className="text-[16px] font-semibold text-ink">
+                  No artifact open
+                </div>
+                <div className="text-[13px] text-ink-2 leading-[1.55]">
+                  Ask any connected assistant to create one, drop a file into{' '}
+                  <code className="font-mono text-[12px]">
+                    ~/.myartifact/dropzone
+                  </code>
+                  , or start from scratch.
+                </div>
+                <button
+                  onClick={() => openCreateModal('blank')}
+                  className="h-[32px] px-3.5 rounded-[6px] bg-sage hover:bg-sage-hover text-canvas text-[13px] font-medium transition-colors"
+                >
+                  New artifact
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -3787,15 +3935,15 @@ export default function App() {
       {paletteOpen && (
         <div
           onClick={closeAllOverlays}
-          className="fixed inset-0 z-60 bg-[rgba(30,36,32,0.32)] flex justify-center items-start pt-[14vh]"
+          className="fixed inset-0 z-60 bg-[rgba(30,36,32,0.32)] flex justify-center items-start pt-[8vh] sm:pt-[14vh] px-3 sm:px-0"
         >
           <div
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-label="Command palette"
-            className="w-[min(560px,92vw)] bg-raised border border-line rounded-[14px] shadow-[0_20px_48px_rgba(30,36,32,0.18)] overflow-hidden"
+            className="w-[min(560px,100%)] sm:w-[min(560px,92vw)] bg-raised border border-line rounded-[14px] shadow-[0_20px_48px_rgba(30,36,32,0.18)] overflow-hidden"
           >
-            <div className="flex items-center gap-2.5 px-4 h-[48px] border-b border-line">
+            <div className="flex items-center gap-2.5 px-3.5 sm:px-4 h-[48px] border-b border-line">
               <Search className="w-4 h-4 text-ink-3 shrink-0" />
               <input
                 ref={paletteInputRef}
@@ -3822,14 +3970,14 @@ export default function App() {
                   }
                 }}
                 placeholder="Search artifacts and actions"
-                className="flex-1 border-0 outline-none bg-transparent text-[15px] text-ink"
+                className="flex-1 min-w-0 border-0 outline-none bg-transparent text-[14px] sm:text-[15px] text-ink"
               />
-              <kbd className="font-mono text-[11px] text-ink-2 bg-sunken border border-line rounded-[4px] px-[5px]">
+              <kbd className="font-mono text-[11px] text-ink-2 bg-sunken border border-line rounded-[4px] px-[5px] shrink-0">
                 esc
               </kbd>
             </div>
 
-            <div className="max-h-[360px] overflow-y-auto p-1.5">
+            <div className="max-h-[min(360px,55dvh)] overflow-y-auto p-1.5">
               {paletteItems.length === 0 ? (
                 <div className="p-6 text-center text-ink-2">
                   Nothing matches “{query}”.
@@ -3848,15 +3996,15 @@ export default function App() {
                       <button
                         onClick={item.run}
                         onMouseEnter={() => setPaletteIndex(idx)}
-                        className={`h-[38px] px-2.5 rounded-[8px] flex items-center gap-2.5 text-[13px] text-left w-full ${
+                        className={`h-[38px] px-2.5 rounded-[8px] flex items-center gap-2 sm:gap-2.5 text-[13px] text-left w-full ${
                           active ? 'bg-sage-soft' : 'bg-transparent'
                         }`}
                       >
                         <ItemIcon className="w-[15px] h-[15px] text-ink-2 shrink-0" />
-                        <span className="flex-1 truncate text-ink">
+                        <span className="flex-1 min-w-0 truncate text-ink">
                           {item.label}
                         </span>
-                        <span className="text-[12px] text-ink-3">
+                        <span className="text-[11px] sm:text-[12px] text-ink-3 truncate max-w-[42%] sm:max-w-[50%] shrink-0">
                           {item.meta}
                         </span>
                       </button>
@@ -3866,7 +4014,7 @@ export default function App() {
               )}
             </div>
 
-            <div className="flex gap-4 px-4 py-2 border-t border-line bg-canvas text-[12px] text-ink-3">
+            <div className="flex flex-wrap gap-x-4 gap-y-1 px-4 py-2 border-t border-line bg-canvas text-[12px] text-ink-3">
               <span>↑↓ navigate</span>
               <span>↵ open</span>
               <span>1–4 switch view</span>
@@ -3879,33 +4027,33 @@ export default function App() {
       {showCreateModal && (
         <div
           onClick={closeAllOverlays}
-          className="fixed inset-0 z-60 bg-[rgba(30,36,32,0.32)] flex items-center justify-center p-4"
+          className="fixed inset-0 z-60 bg-[rgba(30,36,32,0.32)] flex items-center justify-center p-2.5 sm:p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-label="New artifact"
-            className="w-[min(640px,100%)] bg-raised border border-line rounded-[14px] shadow-[0_20px_48px_rgba(30,36,32,0.18)] flex flex-col max-h-[90vh]"
+            className="w-[min(640px,100%)] bg-raised border border-line rounded-[14px] shadow-[0_20px_48px_rgba(30,36,32,0.18)] flex flex-col max-h-[92dvh] sm:max-h-[90dvh]"
           >
-            <div className="pt-[18px] px-5 pb-0 flex items-start justify-between">
-              <div className="flex flex-col gap-0.5">
+            <div className="pt-[16px] sm:pt-[18px] px-4 sm:px-5 pb-0 flex items-start justify-between gap-2">
+              <div className="flex flex-col gap-0.5 min-w-0">
                 <span className="text-[16px] font-semibold text-ink">
                   New artifact
                 </span>
-                <span className="text-[13px] text-ink-2">
+                <span className="text-[12.5px] sm:text-[13px] text-ink-2 truncate">
                   Saved to ~/.myartifact as v1.
                 </span>
               </div>
               <button
                 onClick={closeAllOverlays}
                 aria-label="Close"
-                className="w-[28px] h-[28px] rounded-[6px] bg-transparent hover:bg-sunken text-ink-2 flex items-center justify-center"
+                className="w-[28px] h-[28px] rounded-[6px] bg-transparent hover:bg-sunken text-ink-2 flex items-center justify-center shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="px-5 py-4 flex flex-col gap-3.5 overflow-y-auto overflow-x-hidden">
+            <div className="px-4 sm:px-5 py-4 flex flex-col gap-3.5 overflow-y-auto overflow-x-hidden">
               {/* 1. Title */}
               <label className="flex flex-col gap-1.5">
                 <span className="text-[12px] font-medium text-ink-2">Title</span>
@@ -3919,14 +4067,14 @@ export default function App() {
                       : 'border-line-strong'
                   }`}
                 />
-                <span className="font-mono text-[11.5px] text-ink-3">
+                <span className="font-mono text-[11.5px] text-ink-3 truncate">
                   slug: {slugify(newTitle || 'untitled')}
                 </span>
               </label>
 
               {/* 2. Start from */}
               <div className="flex flex-col gap-1.5">
-                <span className="text-[12px] font-medium text-ink-2 flex justify-between">
+                <span className="text-[12px] font-medium text-ink-2 flex flex-wrap justify-between gap-1">
                   <span>Start from</span>
                   <button
                     type="button"
@@ -3944,7 +4092,7 @@ export default function App() {
                     Browse templates →
                   </button>
                 </span>
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-1.5">
+                <div className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-1.5">
                   {KIT_TEMPLATES.map((tpl) => {
                     const selected = template === tpl.id;
                     const TplIcon = TEMPLATE_ICONS[tpl.id];
@@ -4042,7 +4190,7 @@ export default function App() {
 
               {/* 4. Source */}
               <label className="flex flex-col gap-1.5">
-                <span className="text-[12px] font-medium text-ink-2 flex justify-between">
+                <span className="text-[12px] font-medium text-ink-2 flex flex-wrap justify-between gap-1">
                   <span>Source</span>
                   <span className="font-normal text-[var(--c-live-ink)]">
                     {detectedNewType
@@ -4071,7 +4219,7 @@ export default function App() {
               )}
             </div>
 
-            <div className="px-5 py-3 border-t border-line flex justify-end gap-2 bg-canvas rounded-b-[14px]">
+            <div className="px-4 sm:px-5 py-3 border-t border-line flex justify-end gap-2 bg-canvas rounded-b-[14px]">
               <button
                 type="button"
                 onClick={closeAllOverlays}
@@ -4095,20 +4243,20 @@ export default function App() {
       {deleteOpen && detail && (
         <div
           onClick={closeAllOverlays}
-          className="fixed inset-0 z-60 bg-[rgba(30,36,32,0.32)] flex items-center justify-center p-4"
+          className="fixed inset-0 z-60 bg-[rgba(30,36,32,0.32)] flex items-center justify-center p-3 sm:p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
             role="alertdialog"
             aria-label="Delete artifact"
-            className="w-[min(440px,100%)] bg-raised border border-line rounded-[14px] shadow-[0_20px_48px_rgba(30,36,32,0.18)] p-5 flex flex-col gap-3.5"
+            className="w-[min(440px,100%)] bg-raised border border-line rounded-[14px] shadow-[0_20px_48px_rgba(30,36,32,0.18)] p-4 sm:p-5 flex flex-col gap-3.5"
           >
             <div className="flex gap-3 items-start">
               <div className="w-[32px] h-[32px] rounded-[8px] bg-danger-soft text-danger flex items-center justify-center shrink-0">
                 <Trash2 className="w-4 h-4" />
               </div>
-              <div className="flex flex-col gap-1">
-                <span className="text-[15px] font-semibold text-ink">
+              <div className="flex flex-col gap-1 min-w-0">
+                <span className="text-[15px] font-semibold text-ink break-words">
                   Delete “{detail.title}”?
                 </span>
                 <span className="text-[13px] text-ink-2 leading-[1.55]">
@@ -4122,13 +4270,13 @@ export default function App() {
             <label className="flex flex-col gap-1.5 text-[12px] text-ink-2">
               <span>
                 Type{' '}
-                <code className="font-mono text-ink">{detail.slug}</code> to
+                <code className="font-mono text-ink break-all">{detail.slug}</code> to
                 confirm
               </span>
               <input
                 value={confirmDeleteText}
                 onChange={(e) => setConfirmDeleteText(e.target.value)}
-                className="h-[34px] px-2.5 rounded-[6px] border border-line-strong bg-raised font-mono text-[12.5px] focus-danger"
+                className="h-[34px] px-2.5 rounded-[6px] border border-line-strong bg-raised font-mono text-[12.5px] focus-danger min-w-0"
               />
             </label>
 
@@ -4159,60 +4307,72 @@ export default function App() {
           onClick={(e) => {
             if (e.target === e.currentTarget) setWikiModalOpen(false);
           }}
-          className="fixed inset-0 z-50 bg-[rgba(30,36,32,0.40)] flex justify-center items-start pt-10 px-6"
+          className="fixed inset-0 z-50 bg-[rgba(30,36,32,0.40)] flex justify-center items-start pt-4 sm:pt-10 px-3 sm:px-6 pb-4"
         >
-          <div className="w-[820px] max-w-full max-h-[84vh] bg-raised border border-line rounded-[12px] shadow-[0_14px_38px_rgba(30,36,32,0.18)] flex flex-col overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-line flex items-center justify-between gap-3 shrink-0 bg-canvas">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <span className="w-[30px] h-[30px] rounded-[7px] bg-sage-soft text-sage border border-[var(--c-sage-border)] flex items-center justify-center shrink-0">
-                  <BookOpen className="w-[15px] h-[15px]" />
-                </span>
-                <div className="min-w-0 flex flex-col">
-                  <span className="text-[14.5px] font-semibold text-ink truncate">
-                    MyArtifact LLM Wiki Governance (Karpathy Pattern)
+          <div className="w-[820px] max-w-full max-h-[90dvh] sm:max-h-[84dvh] bg-raised border border-line rounded-[12px] shadow-[0_14px_38px_rgba(30,36,32,0.18)] flex flex-col overflow-hidden">
+            <div className="px-3.5 sm:px-5 py-3 border-b border-line flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 shrink-0 bg-canvas">
+              <div className="flex items-center justify-between gap-2 min-w-0 w-full sm:w-auto sm:flex-1">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="w-[30px] h-[30px] rounded-[7px] bg-sage-soft text-sage border border-[var(--c-sage-border)] flex items-center justify-center shrink-0">
+                    <BookOpen className="w-[15px] h-[15px]" />
                   </span>
-                  <span className="font-mono text-[11px] text-ink-3 truncate">
-                    {wikiTab === 'index'
-                      ? wikiData?.indexFilePath || '~/.myartifact/index.md'
-                      : wikiData?.logFilePath || '~/.myartifact/log.md'}
-                  </span>
+                  <div className="min-w-0 flex flex-col">
+                    <span className="text-[13.5px] sm:text-[14.5px] font-semibold text-ink truncate">
+                      MyArtifact LLM Wiki Governance (Karpathy Pattern)
+                    </span>
+                    <span className="font-mono text-[11px] text-ink-3 truncate">
+                      {wikiTab === 'index'
+                        ? wikiData?.indexFilePath || '~/.myartifact/index.md'
+                        : wikiData?.logFilePath || '~/.myartifact/log.md'}
+                    </span>
+                  </div>
                 </div>
+                <button
+                  onClick={() => setWikiModalOpen(false)}
+                  aria-label="Close modal"
+                  className="sm:hidden w-[28px] h-[28px] rounded-[6px] bg-transparent hover:bg-sunken text-ink-2 flex items-center justify-center shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
-                <div className="inline-flex rounded-[6px] bg-sunken p-[2px] border border-line">
+              <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+                <div className="inline-flex w-full sm:w-auto rounded-[6px] bg-sunken p-[2px] border border-line">
                   <button
                     onClick={() => setWikiTab('index')}
-                    className={`h-[26px] px-2.5 rounded-[4px] font-mono text-[11.5px] font-medium transition-colors ${
+                    className={`flex-1 sm:flex-initial justify-center h-[26px] px-2.5 rounded-[4px] font-mono text-[11.5px] font-medium transition-colors flex items-center gap-1 whitespace-nowrap ${
                       wikiTab === 'index'
                         ? 'bg-raised text-ink shadow-[0_1px_2px_rgba(30,36,32,0.06)]'
                         : 'text-ink-3 hover:text-ink-2'
                     }`}
                   >
-                    index.md (Catalog)
+                    <span>index.md</span>
+                    <span className="hidden sm:inline">(Catalog)</span>
                   </button>
                   <button
                     onClick={() => setWikiTab('log')}
-                    className={`h-[26px] px-2.5 rounded-[4px] font-mono text-[11.5px] font-medium transition-colors ${
+                    className={`flex-1 sm:flex-initial justify-center h-[26px] px-2.5 rounded-[4px] font-mono text-[11.5px] font-medium transition-colors flex items-center gap-1 whitespace-nowrap ${
                       wikiTab === 'log'
                         ? 'bg-raised text-ink shadow-[0_1px_2px_rgba(30,36,32,0.06)]'
                         : 'text-ink-3 hover:text-ink-2'
                     }`}
                   >
-                    log.md (Audit Trail)
+                    <span>log.md</span>
+                    <span className="hidden sm:inline">(Audit Trail)</span>
                   </button>
                 </div>
 
                 <button
                   onClick={() => setWikiModalOpen(false)}
-                  className="w-[28px] h-[28px] rounded-[6px] bg-transparent hover:bg-sunken text-ink-2 flex items-center justify-center"
+                  aria-label="Close modal"
+                  className="hidden sm:flex w-[28px] h-[28px] rounded-[6px] bg-transparent hover:bg-sunken text-ink-2 items-center justify-center shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-5 flex flex-col gap-4">
+            <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 flex flex-col gap-4">
               {wikiTab === 'index' && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                   {artifactsByCategory.map(([cat, items]) => (
@@ -4220,12 +4380,12 @@ export default function App() {
                       key={cat}
                       className="p-3 rounded-[8px] border border-line bg-canvas flex flex-col gap-2"
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="font-mono text-[12px] font-semibold text-sage flex items-center gap-1.5">
-                          <FolderOpen className="w-3.5 h-3.5" />
-                          {cat}
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-[12px] font-semibold text-sage flex items-center gap-1.5 min-w-0 truncate">
+                          <FolderOpen className="w-3.5 h-3.5 shrink-0" />
+                          <span className="truncate">{cat}</span>
                         </span>
-                        <span className="font-mono text-[11px] text-ink-3 px-1.5 rounded bg-sunken">
+                        <span className="font-mono text-[11px] text-ink-3 px-1.5 rounded bg-sunken shrink-0">
                           {items.length}
                         </span>
                       </div>
@@ -4261,8 +4421,8 @@ export default function App() {
               )}
 
               <div className="rounded-[8px] border border-line bg-canvas overflow-hidden">
-                <div className="px-3.5 py-2 border-b border-line bg-sunken flex items-center justify-between">
-                  <span className="font-mono text-[11.5px] font-semibold text-ink-2">
+                <div className="px-3.5 py-2 border-b border-line bg-sunken flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-[11.5px] font-semibold text-ink-2 min-w-0 truncate">
                     Raw Markdown ({wikiTab === 'index' ? 'index.md' : 'log.md'}) — Read by Agents via `myartifact index`
                   </span>
                   <button
@@ -4278,13 +4438,13 @@ export default function App() {
                         // ignore
                       }
                     }}
-                    className="h-[24px] px-2 rounded bg-raised border border-line text-[11px] font-mono text-ink-2 hover:text-ink flex items-center gap-1"
+                    className="h-[24px] px-2 rounded bg-raised border border-line text-[11px] font-mono text-ink-2 hover:text-ink flex items-center gap-1 shrink-0"
                   >
                     <Copy className="w-3 h-3" />
                     Copy
                   </button>
                 </div>
-                <pre className="m-0 p-3.5 font-mono text-[12px] leading-[1.55] text-ink whitespace-pre-wrap overflow-x-auto max-h-[340px]">
+                <pre className="m-0 p-3.5 font-mono text-[12px] leading-[1.55] text-ink whitespace-pre-wrap break-words overflow-x-auto max-h-[340px]">
                   {wikiTab === 'index'
                     ? wikiData?.indexMarkdown || 'Loading index.md…'
                     : wikiData?.logMarkdown || 'Loading log.md…'}
@@ -4299,10 +4459,10 @@ export default function App() {
       {toast && (
         <div
           role="status"
-          className="fixed left-1/2 bottom-6 -translate-x-1/2 z-70 flex items-center gap-2.5 px-3.5 py-2.5 rounded-[10px] bg-ink text-canvas text-[13px] shadow-[0_6px_16px_rgba(30,36,32,0.24)] animate-toast-in"
+          className="fixed left-1/2 bottom-6 -translate-x-1/2 z-70 max-w-[calc(100vw-24px)] flex items-center gap-2.5 px-3.5 py-2.5 rounded-[10px] bg-ink text-canvas text-[13px] shadow-[0_6px_16px_rgba(30,36,32,0.24)] animate-toast-in"
         >
-          <Check className="w-[15px] h-[15px] text-[#C7D3C0]" />
-          <span>{toast}</span>
+          <Check className="w-[15px] h-[15px] text-[#C7D3C0] shrink-0" />
+          <span className="truncate">{toast}</span>
         </div>
       )}
 

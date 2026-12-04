@@ -155,7 +155,7 @@ export const CloudAuthGate: React.FC<CloudAuthGateProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-canvas text-ink flex items-center justify-center px-4 py-6 sm:p-6 overflow-x-hidden">
+    <div className="min-h-dvh bg-canvas text-ink flex items-center justify-center px-4 py-6 sm:p-6 overflow-x-hidden">
       <div className="w-full max-w-[440px] min-w-0 rounded-[14px] border border-line bg-raised shadow-[0_12px_36px_rgba(30,36,32,0.10)] p-5 sm:p-7 flex flex-col gap-5">
         <div className="flex items-center gap-3 min-w-0">
           <div
@@ -245,13 +245,13 @@ export const CloudAuthGate: React.FC<CloudAuthGateProps> = ({
             </div>
 
             <div className="rounded-[8px] border border-line bg-canvas px-3 py-2 text-[12px] text-ink-2 flex flex-col gap-1">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-ink-3">Device</span>
-                <span className="font-medium text-ink truncate">{deviceLabel}</span>
+              <div className="flex items-center justify-between gap-2 min-w-0">
+                <span className="text-ink-3 shrink-0">Device</span>
+                <span className="font-medium text-ink truncate min-w-0">{deviceLabel}</span>
               </div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-ink-3">Callback listener</span>
-                <span className="font-mono text-[11.5px] text-ink truncate">
+              <div className="flex items-center justify-between gap-2 min-w-0">
+                <span className="text-ink-3 shrink-0">Callback listener</span>
+                <span className="font-mono text-[11.5px] text-ink truncate min-w-0">
                   {loopbackHostPort || 'Invalid or missing loopback URI'}
                 </span>
               </div>

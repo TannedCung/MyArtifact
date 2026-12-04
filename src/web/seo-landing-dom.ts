@@ -247,7 +247,7 @@ export function renderStageHtml(
       .join('');
 
     return `
-      <div class="rounded-[12px] border border-line bg-raised p-5 flex flex-col gap-4">
+      <div class="rounded-[12px] border border-line bg-raised p-3.5 sm:p-5 flex flex-col gap-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <span class="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3">GRPO vs PPO Multi-Task Return</span>
           <div class="flex items-center gap-1 bg-sunken p-1 rounded-[7px] border border-line text-[11.5px]">${metricBtns}</div>
@@ -292,7 +292,7 @@ export function renderStageHtml(
       .join('');
 
     return `
-      <div class="rounded-[12px] border border-[#2D352E] bg-[#131A15] p-5 text-[#ECEAE3] relative overflow-hidden">
+      <div class="rounded-[12px] border border-[#2D352E] bg-[#131A15] p-3.5 sm:p-5 text-[#ECEAE3] relative overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <span class="font-mono text-[11px] uppercase tracking-[0.06em] text-[#98AC93]">Three.js + R3F Sandbox Viewport</span>
           <span class="font-mono text-[10.5px] px-2 py-0.5 rounded bg-[#1F2A20] border border-[#3E4C3B] text-[#C7D3C0]">60 FPS · WebGL2 · OrbitControls</span>
@@ -329,7 +329,7 @@ export function renderStageHtml(
       .join('');
 
     return `
-      <div class="rounded-[12px] border border-line bg-raised p-5 flex flex-col gap-5">
+      <div class="rounded-[12px] border border-line bg-raised p-3.5 sm:p-5 flex flex-col gap-5">
         <div class="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3">Mermaid v11 · Cascading Access Control</div>
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-center">${nodes}</div>
       </div>`;
@@ -337,7 +337,7 @@ export function renderStageHtml(
 
   if (tab === 'preview' && artifact.type === 'tensorboard') {
     return `
-      <div class="rounded-[12px] border border-line bg-raised p-5 flex flex-col gap-4">
+      <div class="rounded-[12px] border border-line bg-raised p-3.5 sm:p-5 flex flex-col gap-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3">TensorBoard Scalar Stream · Step 4,000</span>
           <span class="font-mono text-[11px] px-2.5 py-0.5 rounded bg-brass-soft text-brass-ink border border-brass-line">step-4000.safetensors · R2 SigV4</span>
@@ -424,16 +424,18 @@ export function renderStageHtml(
   return `
     <div class="rounded-[12px] border border-line bg-raised overflow-hidden">
       <div class="px-4 py-2 border-b border-line bg-sunken text-[11.5px] font-mono text-ink-2">window.storage · Viewer Copy-on-Write Isolation</div>
-      <table class="w-full text-left border-collapse text-[12.5px]">
-        <thead>
-          <tr class="border-b border-line text-ink-3 font-mono text-[11px] uppercase">
-            <th class="py-2.5 px-4 font-medium">Key</th>
-            <th class="py-2.5 px-4 font-medium">Value</th>
-            <th class="py-2.5 px-4 font-medium">Scope</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-line">${rows}</tbody>
-      </table>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-[12.5px]">
+          <thead>
+            <tr class="border-b border-line text-ink-3 font-mono text-[11px] uppercase">
+              <th class="py-2.5 px-4 font-medium">Key</th>
+              <th class="py-2.5 px-4 font-medium">Value</th>
+              <th class="py-2.5 px-4 font-medium">Scope</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line">${rows}</tbody>
+        </table>
+      </div>
     </div>`;
 }
 

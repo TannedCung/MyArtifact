@@ -156,7 +156,7 @@ export function renderSeoLandingHtml(opts: SeoLandingRenderOptions): string {
       ? 'bg-raised border border-[var(--c-sage-border)] text-sage'
       : 'bg-sunken text-ink-2';
     return `
-      <button type="button" data-ma-artifact="${item.id}" aria-pressed="${isSel}" class="w-full text-left px-2.5 py-2.5 rounded-[9px] grid grid-cols-[28px_1fr_auto] gap-2.5 items-center transition-colors ${btnCls}">
+      <button type="button" data-ma-artifact="${item.id}" aria-pressed="${isSel}" class="min-w-[200px] sm:min-w-0 shrink-0 w-auto lg:w-full text-left px-2.5 py-2.5 rounded-[9px] grid grid-cols-[28px_1fr_auto] gap-2.5 items-center transition-colors ${btnCls}">
         <span data-ma-art-icon class="w-[28px] h-[28px] rounded-[6px] flex items-center justify-center ${iconWrapCls}">${getArtifactIcon(item.type)}</span>
         <div class="min-w-0">
           <div class="text-[12.5px] font-medium text-ink truncate">${escapeHtml(item.title)}</div>
@@ -212,7 +212,7 @@ export function renderSeoLandingHtml(opts: SeoLandingRenderOptions): string {
     : 'Copy myartifact setup command';
 
   return `
-    <div id="top" data-ma-landing="1" data-ma-auth="${authCtaMeta}" class="min-h-screen bg-canvas text-ink selection:bg-[#C7D3C0] selection:text-[#1E2420]">
+    <div id="top" data-ma-landing="1" data-ma-auth="${authCtaMeta}" class="min-h-dvh bg-canvas text-ink selection:bg-[#C7D3C0] selection:text-[#1E2420] overflow-x-clip">
       <!-- Minimal Sticky Top Bar -->
       <header class="sticky top-0 z-40 border-b border-line/80 bg-canvas/88 backdrop-blur-md">
         <div class="max-w-[1120px] mx-auto px-4 sm:px-8 h-[60px] flex items-center justify-between gap-3">
@@ -257,10 +257,10 @@ export function renderSeoLandingHtml(opts: SeoLandingRenderOptions): string {
 
             <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
               ${renderPrimaryCtaHtml(opts, true)}
-              <div class="h-[44px] inline-flex items-center gap-2.5 pl-3.5 pr-1.5 rounded-[9px] border border-line-strong bg-raised shadow-[0_1px_2px_rgba(30,36,32,0.05)]">
+              <div class="h-[44px] max-w-full min-w-0 inline-flex items-center gap-2.5 pl-3.5 pr-1.5 rounded-[9px] border border-line-strong bg-raised shadow-[0_1px_2px_rgba(30,36,32,0.05)]">
                 ${RENDER_SVG.terminal('w-4 h-4 text-sage shrink-0')}
-                <code class="font-mono text-[13px] text-ink whitespace-nowrap">${heroCmdDisplay}</code>
-                <button type="button" data-ma-copy="${heroCopyKind}" aria-label="${heroCopyAria}" class="min-h-[32px] px-2.5 rounded-[6px] border border-line bg-canvas hover:bg-sunken text-[11.5px] font-mono text-ink-2 inline-flex items-center gap-1 transition-colors">
+                <code class="font-mono text-[12.5px] sm:text-[13px] text-ink whitespace-nowrap min-w-0 overflow-x-auto no-scrollbar">${heroCmdDisplay}</code>
+                <button type="button" data-ma-copy="${heroCopyKind}" aria-label="${heroCopyAria}" class="min-h-[32px] px-2.5 rounded-[6px] border border-line bg-canvas hover:bg-sunken text-[11.5px] font-mono text-ink-2 inline-flex items-center gap-1 shrink-0 transition-colors">
                   ${STAGE_SVG.copy()}<span>Copy</span>
                 </button>
               </div>
@@ -286,27 +286,27 @@ export function renderSeoLandingHtml(opts: SeoLandingRenderOptions): string {
         <section id="studio" aria-labelledby="studio-heading" class="max-w-[1080px] mx-auto px-5 sm:px-8 pb-20">
           <h2 id="studio-heading" class="sr-only">Interactive MyArtifact Studio Preview</h2>
           <div class="rounded-[16px] border border-line-strong bg-raised shadow-[0_24px_64px_rgba(30,36,32,0.13)] overflow-hidden">
-            <div class="h-[42px] px-4 border-b border-line bg-canvas flex items-center justify-between gap-3">
-              <div class="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+            <div class="h-[42px] px-3 sm:px-4 border-b border-line bg-canvas flex items-center justify-between gap-2 sm:gap-3">
+              <div class="hidden sm:flex items-center gap-1.5 shrink-0" aria-hidden="true">
                 <span class="w-2.5 h-2.5 rounded-full bg-line-strong"></span>
                 <span class="w-2.5 h-2.5 rounded-full bg-line-strong"></span>
                 <span class="w-2.5 h-2.5 rounded-full bg-line-strong"></span>
               </div>
-              <div data-ma-chrome-path class="px-3 py-0.5 rounded-full bg-raised border border-line font-mono text-[11px] text-ink-3 truncate max-w-[380px]">myartifact.app / ${escapeHtml(initialArtifact.projectPath)} / ${escapeHtml(initialArtifact.slug)}</div>
+              <div data-ma-chrome-path class="px-3 py-0.5 rounded-full bg-raised border border-line font-mono text-[11px] text-ink-3 truncate min-w-0 max-w-[380px]">myartifact.app / ${escapeHtml(initialArtifact.projectPath)} / ${escapeHtml(initialArtifact.slug)}</div>
               <span data-ma-chrome-ver class="font-mono text-[10.5px] px-2 py-0.5 rounded bg-brass-soft text-brass-ink border border-brass-line shrink-0 inline-flex items-center gap-1">${STAGE_SVG.history()}v${initialArtifact.version} LATEST</span>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-[248px_1fr]">
-              <aside class="bg-canvas/70 border-b lg:border-b-0 lg:border-r border-line p-2.5 flex flex-col gap-1">${sidebarButtons}</aside>
+              <aside class="bg-canvas/70 border-b lg:border-b-0 lg:border-r border-line p-2.5 flex flex-row overflow-x-auto no-scrollbar sm:grid sm:grid-cols-2 lg:flex lg:flex-col gap-1.5 lg:gap-1">${sidebarButtons}</aside>
               <div class="flex flex-col min-w-0 bg-raised">
-                <div class="px-5 py-3 border-b border-line flex flex-wrap items-center justify-between gap-3">
+                <div class="px-3.5 sm:px-5 py-3 border-b border-line flex flex-wrap items-center justify-between gap-3">
                   <div class="flex items-center gap-2.5 min-w-0">
                     <h3 data-ma-canvas-title class="m-0 text-[15px] font-semibold text-ink truncate">${escapeHtml(initialArtifact.title)}</h3>
                     <span data-ma-canvas-agent style="background-color:${initialArtifact.agentBg};color:${initialArtifact.agentFg}" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full shrink-0"><span class="w-1.5 h-1.5 rounded-full" style="background-color:${initialArtifact.agentDot}" aria-hidden="true"></span>${escapeHtml(initialArtifact.agentLabel)}</span>
                   </div>
                   <div class="flex items-center gap-1 rounded-[8px] bg-sunken p-1 border border-line flex-wrap">${tabButtons}</div>
                 </div>
-                <div data-ma-stage class="p-5 min-h-[330px] bg-canvas/30 flex flex-col justify-center">${renderStageHtml(initialArtifact, 'preview', 'grpo')}</div>
+                <div data-ma-stage class="p-3.5 sm:p-5 min-h-[300px] sm:min-h-[330px] bg-canvas/30 flex flex-col justify-center">${renderStageHtml(initialArtifact, 'preview', 'grpo')}</div>
               </div>
             </div>
           </div>
@@ -327,9 +327,9 @@ export function renderSeoLandingHtml(opts: SeoLandingRenderOptions): string {
 
             <div class="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-6">
               <!-- Card 1: For Humans -->
-              <article class="min-w-0 rounded-[14px] border border-line bg-raised p-6 flex flex-col justify-between gap-6 shadow-[0_6px_24px_rgba(30,36,32,0.04)]">
+              <article class="min-w-0 rounded-[14px] border border-line bg-raised p-4 sm:p-6 flex flex-col justify-between gap-6 shadow-[0_6px_24px_rgba(30,36,32,0.04)]">
                 <div class="min-w-0">
-                  <div class="flex items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.07em] px-2.5 py-1 rounded-full bg-sage-soft text-sage border border-[var(--c-sage-border)]">
                       ${RENDER_SVG.user('w-3.5 h-3.5')}
                       <span>For Humans</span>
@@ -378,9 +378,9 @@ export function renderSeoLandingHtml(opts: SeoLandingRenderOptions): string {
               </article>
 
               <!-- Card 2: For Agents -->
-              <article class="min-w-0 rounded-[14px] border border-line bg-raised p-6 flex flex-col justify-between gap-6 shadow-[0_6px_24px_rgba(30,36,32,0.04)]">
+              <article class="min-w-0 rounded-[14px] border border-line bg-raised p-4 sm:p-6 flex flex-col justify-between gap-6 shadow-[0_6px_24px_rgba(30,36,32,0.04)]">
                 <div class="min-w-0">
-                  <div class="flex items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.07em] px-2.5 py-1 rounded-full bg-brass-soft text-brass-ink border border-brass-line">
                       ${RENDER_SVG.bot('w-3.5 h-3.5')}
                       <span>For Agents</span>
@@ -391,7 +391,7 @@ export function renderSeoLandingHtml(opts: SeoLandingRenderOptions): string {
                   <h3 class="text-[19px] font-semibold text-ink m-0 mt-4">Publish live artifacts straight to Cloud</h3>
 
                   <div class="mt-4 rounded-[10px] border border-line-strong bg-canvas p-3.5">
-                    <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                       <span class="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3">Bootstrap Instruction (Paste to Agent)</span>
                       <button type="button" data-ma-copy="agent-prompt" aria-label="Copy prompt for coding agent" class="min-h-[32px] px-2.5 rounded-[6px] border border-line bg-raised hover:bg-sunken text-[11px] font-mono text-ink-2 inline-flex items-center gap-1 shrink-0 transition-colors">
                         ${STAGE_SVG.copy('w-3 h-3')}<span>Copy Prompt</span>
@@ -477,7 +477,7 @@ export function renderSeoLandingHtml(opts: SeoLandingRenderOptions): string {
               </article>
 
               <article class="lg:col-span-5 rounded-[14px] border border-line bg-canvas p-6 flex flex-col justify-between gap-6">
-                <div class="rounded-[10px] border border-line bg-raised p-4 flex items-center justify-between gap-3">
+                <div class="rounded-[10px] border border-line bg-raised p-4 flex flex-wrap items-center justify-between gap-3">
                   <div class="space-y-1.5">
                     <div class="inline-flex items-center gap-1.5 font-mono text-[11px] px-2.5 py-1 rounded bg-sunken text-ink border border-line">${RENDER_SVG.folderTree('w-3.5 h-3.5 text-sage')}Workspace → Private Project</div>
                     <div class="flex items-center gap-1.5 font-mono text-[11px] text-ink-3">${RENDER_SVG.shieldCheck('w-3.5 h-3.5 text-sage')}<span>@acme.com + Share Links</span></div>

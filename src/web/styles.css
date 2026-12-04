@@ -140,6 +140,15 @@
   background-clip: padding-box;
 }
 
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 @keyframes toastIn {
   from {
     opacity: 0;

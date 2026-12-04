@@ -86,8 +86,8 @@ function classifyRoute(pathname: string, search: string): RouteKind {
 
 function renderNotFoundHtml(): string {
   return `
-    <main class="min-h-screen bg-canvas text-ink flex items-center justify-center p-6">
-      <div class="max-w-[460px] w-full rounded-[14px] border border-line bg-raised p-7 text-center flex flex-col items-center gap-4 shadow-[0_12px_36px_rgba(30,36,32,0.08)]">
+    <main class="min-h-dvh bg-canvas text-ink flex items-center justify-center px-4 py-6 sm:p-6 overflow-x-hidden">
+      <div class="max-w-[460px] w-full min-w-0 rounded-[14px] border border-line bg-raised p-5 sm:p-7 text-center flex flex-col items-center gap-4 shadow-[0_12px_36px_rgba(30,36,32,0.08)]">
         <div class="w-10 h-10 rounded-[9px] overflow-hidden border border-line [&>svg]:w-full [&>svg]:h-full">${MYARTIFACT_LOGO_SVG}</div>
         <div class="font-mono text-[11.5px] uppercase tracking-[0.08em] text-ink-3">HTTP 404 · Route Not Found</div>
         <h1 class="font-serif text-[26px] font-semibold text-ink m-0">404 — Page not found</h1>
@@ -209,7 +209,7 @@ function bootstrapRootShell(): void {
     // Studio route: lazy-load React & Studio bundle
     if (!container.dataset.maStudioReady) {
       container.innerHTML =
-        '<div class="h-screen w-screen bg-canvas text-ink-2 flex items-center justify-center text-[13px]">Initializing MyArtifact Studio…</div>';
+        '<div class="h-dvh w-full bg-canvas text-ink-2 flex items-center justify-center text-[13px] px-4 text-center">Initializing MyArtifact Studio…</div>';
     }
 
     void loadStudioModule().then((mod) => {

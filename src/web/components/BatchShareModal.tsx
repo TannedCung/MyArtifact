@@ -298,52 +298,54 @@ export const BatchShareModal: React.FC<BatchShareModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-2.5 sm:p-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[580px] rounded-[14px] border border-line-strong bg-raised shadow-2xl p-5 flex flex-col gap-4 max-h-[88vh] overflow-y-auto"
+        role="dialog"
+        aria-label={`Share ${target.label}`}
+        className="w-full max-w-[580px] min-w-0 rounded-[14px] border border-line-strong bg-raised shadow-2xl p-4 sm:p-5 flex flex-col gap-4 max-h-[92dvh] sm:max-h-[88dvh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
-          <div>
-            <h2 className="text-[15.5px] font-semibold text-ink">Share {target.label}</h2>
+          <div className="min-w-0">
+            <h2 className="text-[15.5px] font-semibold text-ink truncate">Share {target.label}</h2>
             <p className="text-[12px] text-ink-3">
               Batch-grant RBAC roles across emails, groups, Google Workspace domains, or share links.
             </p>
           </div>
-          <button onClick={onClose} className="p-1 rounded hover:bg-sunken text-ink-3">
+          <button onClick={onClose} aria-label="Close" className="p-1 rounded hover:bg-sunken text-ink-3 shrink-0">
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="inline-flex rounded-[8px] bg-sunken p-1 border border-line self-start">
+        <div className="flex w-full sm:w-auto sm:inline-flex rounded-[8px] bg-sunken p-1 border border-line sm:self-start overflow-x-auto no-scrollbar">
           <button
             onClick={() => setTab('batch')}
-            className={`px-3 py-1 rounded-[6px] text-[12px] font-medium flex items-center gap-1.5 ${
+            className={`flex-1 sm:flex-initial justify-center px-2 sm:px-3 py-1 rounded-[6px] text-[11.5px] sm:text-[12px] font-medium flex items-center gap-1.5 whitespace-nowrap ${
               tab === 'batch' ? 'bg-raised text-ink shadow-xs' : 'text-ink-3 hover:text-ink'
             }`}
           >
-            <Users className="w-3.5 h-3.5" />
+            <Users className="w-3.5 h-3.5 shrink-0" />
             <span>Batch Share</span>
           </button>
           <button
             onClick={() => setTab('links')}
-            className={`px-3 py-1 rounded-[6px] text-[12px] font-medium flex items-center gap-1.5 ${
+            className={`flex-1 sm:flex-initial justify-center px-2 sm:px-3 py-1 rounded-[6px] text-[11.5px] sm:text-[12px] font-medium flex items-center gap-1.5 whitespace-nowrap ${
               tab === 'links' ? 'bg-raised text-ink shadow-xs' : 'text-ink-3 hover:text-ink'
             }`}
           >
-            <Link2 className="w-3.5 h-3.5" />
+            <Link2 className="w-3.5 h-3.5 shrink-0" />
             <span>Share Links</span>
           </button>
           {acl && (
             <button
               onClick={() => setTab('acl')}
-              className={`px-3 py-1 rounded-[6px] text-[12px] font-medium flex items-center gap-1.5 ${
+              className={`flex-1 sm:flex-initial justify-center px-2 sm:px-3 py-1 rounded-[6px] text-[11.5px] sm:text-[12px] font-medium flex items-center gap-1.5 whitespace-nowrap ${
                 tab === 'acl' ? 'bg-raised text-ink shadow-xs' : 'text-ink-3 hover:text-ink'
               }`}
             >
-              <Shield className="w-3.5 h-3.5" />
+              <Shield className="w-3.5 h-3.5 shrink-0" />
               <span>Who Has Access</span>
             </button>
           )}
@@ -560,7 +562,7 @@ export const BatchShareModal: React.FC<BatchShareModalProps> = ({
                   key={l.id}
                   className="px-3 py-2 rounded-[8px] border border-line bg-canvas flex items-center justify-between gap-2 text-[12px]"
                 >
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <div className="font-medium text-ink truncate">
                       {l.label || l.targetSpec.kind} ·{' '}
                       <span className="font-mono text-[11px] text-ink-3">
@@ -570,12 +572,12 @@ export const BatchShareModal: React.FC<BatchShareModalProps> = ({
                     </div>
                   </div>
                   {l.revokedAt ? (
-                    <span className="text-[11px] font-mono text-danger-ink">revoked</span>
+                    <span className="text-[11px] font-mono text-danger-ink shrink-0">revoked</span>
                   ) : (
                     <button
                       type="button"
                       onClick={() => handleRevokeLink(l.id)}
-                      className="text-[11px] text-danger-ink hover:underline flex items-center gap-1"
+                      className="text-[11px] text-danger-ink hover:underline flex items-center gap-1 shrink-0"
                     >
                       <Trash2 className="w-3 h-3" />
                       <span>Revoke</span>
@@ -590,10 +592,10 @@ export const BatchShareModal: React.FC<BatchShareModalProps> = ({
         {tab === 'acl' && acl && (
           <div className="flex flex-col gap-3">
             {target.kind === 'project' && (
-              <div className="p-3 rounded-[9px] border border-line bg-sunken/70 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-[12.5px]">
+              <div className="p-3 rounded-[9px] border border-line bg-sunken/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+                <div className="flex items-center gap-2 text-[12.5px] min-w-0">
                   <Lock className="w-4 h-4 text-sage shrink-0" />
-                  <div>
+                  <div className="min-w-0">
                     <div className="font-medium text-ink">
                       {acl.inheritWorkspaceAcl
                         ? 'Inheriting Workspace Members'
@@ -607,7 +609,7 @@ export const BatchShareModal: React.FC<BatchShareModalProps> = ({
                 <button
                   type="button"
                   onClick={handleToggleProjectPrivacy}
-                  className="h-[28px] px-2.5 rounded-[6px] border border-line-strong bg-raised hover:bg-canvas text-[11.5px] font-medium"
+                  className="h-[28px] px-2.5 rounded-[6px] border border-line-strong bg-raised hover:bg-canvas text-[11.5px] font-medium self-start sm:self-auto shrink-0"
                 >
                   {acl.inheritWorkspaceAcl ? 'Make Private' : 'Inherit Workspace'}
                 </button>
@@ -623,19 +625,19 @@ export const BatchShareModal: React.FC<BatchShareModalProps> = ({
                 return (
                   <div
                     key={`${b.id}-${i}`}
-                    className="px-3 py-2 rounded-[8px] border border-line bg-canvas flex items-center justify-between text-[12px]"
+                    className="px-3 py-2 rounded-[8px] border border-line bg-canvas flex items-center justify-between gap-2 text-[12px]"
                   >
-                    <div className="min-w-0">
-                      <span className="font-medium text-ink">
+                    <div className="min-w-0 flex-1 flex flex-wrap items-center gap-x-2">
+                      <span className="font-medium text-ink truncate">
                         {b.principalLabel || b.principalKey}
                       </span>
                       {inheritedFrom && (
-                        <span className="ml-2 font-mono text-[10.5px] text-ink-3">
+                        <span className="font-mono text-[10.5px] text-ink-3 truncate">
                           via {inheritedFrom}
                         </span>
                       )}
                     </div>
-                    <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-sage-soft text-sage">
+                    <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-sage-soft text-sage shrink-0">
                       {b.role}
                     </span>
                   </div>
