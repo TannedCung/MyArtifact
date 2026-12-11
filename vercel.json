@@ -54,6 +54,7 @@
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api?__ma_path=/api/$1" },
     { "source": "/favicon.svg", "destination": "/api?__ma_path=/favicon.svg" },
+    { "source": "/s/(.*)", "destination": "/api?__ma_path=/s/$1" },
     { "source": "/((?!assets/|api/|api$|favicon\\.svg|robots\\.txt|sitemap\\.xml|llms\\.txt|manifest\\.webmanifest|og-image\\.png|apple-touch-icon\\.png).*)", "destination": "/index.html" }
   ]
 }

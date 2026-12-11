@@ -32,6 +32,12 @@ import {
 } from './auth/jwt.js';
 import { GoogleOidcVerifier } from './auth/google-oidc.js';
 import { CloudPermissionError, isShareLinkValidForContext } from './rbac.js';
+import {
+  MINIMAL_SHARE_FALLBACK_HTML,
+  buildSharePreviewMeta,
+  injectSharePreviewMetaIntoHtml,
+  isValidShareTokenFormat,
+} from './share-preview-html.js';
 import type { CloudPubSubEvent, CloudStore } from './store-interface.js';
 
 export interface CloudServerOptions {
@@ -191,6 +197,7 @@ export class CloudHttpRuntime {
   private publicBaseUrl: string;
   private realtimeWsEnabled: boolean;
   private unsubscribePubSub: (() => void) | null = null;
+  private cachedSpaIndexHtml: string | null = null;
 
   constructor(options: CloudServerOptions) {
     this.store = options.store;
@@ -252,6 +259,21 @@ export class CloudHttpRuntime {
 
   private isSecureRequest(req: http.IncomingMessage): boolean {
     return this.getRequestProto(req) === 'https';
+  }
+
+  private loadSpaIndexHtml(): string | null {
+    if (this.cachedSpaIndexHtml !== null) return this.cachedSpaIndexHtml;
+    if (!this.publicDir) return null;
+    try {
+      const publicRoot = path.resolve(this.publicDir);
+      const candidate = path.join(publicRoot, 'index.html');
+      if (!fs.existsSync(candidate)) return null;
+      const html = fs.readFileSync(candidate, 'utf8');
+      this.cachedSpaIndexHtml = html;
+      return html;
+    } catch {
+      return null;
+    }
   }
 
   private getConfiguredPublicOrigin(): string | null {
@@ -1947,6 +1969,53 @@ export class CloudHttpRuntime {
         }
 
         this.sendJson(req, res, 404, { error: 'API route not found' });
+        return;
+      }
+
+      // Server-side Open Graph / Twitter Card HTML for /s/:token capability links
+      const sharePageMatch = pathname.match(/^\/s\/([^/]+)$/);
+      if (sharePageMatch && (req.method === 'GET' || req.method === 'HEAD')) {
+        const rawToken = safeDecodeURIComponent(sharePageMatch[1]);
+        let publicBundle: Awaited<ReturnType<CloudStore['getShareLinkBundle']>> | null = null;
+        if (isValidShareTokenFormat(rawToken)) {
+          try {
+            const unauthCtx: AuthPrincipalContext = {
+              authenticated: false,
+              scopes: ['artifacts:read'],
+              viaAgent: 'share_preview',
+            };
+            const resolved = await this.store.getShareLinkBundle(unauthCtx, rawToken);
+            if (resolved.link.accessMode === 'anyone') {
+              publicBundle = resolved;
+            }
+          } catch {
+            // Domain-restricted, revoked, expired, or unknown token -> generic safe preview
+            publicBundle = null;
+          }
+        }
+        const meta = buildSharePreviewMeta({
+          baseOrigin,
+          bundle: publicBundle,
+          requestedArtifactSlug: url.searchParams.get('artifact'),
+        });
+        const baseHtml = this.loadSpaIndexHtml() || MINIMAL_SHARE_FALLBACK_HTML;
+        const html = injectSharePreviewMetaIntoHtml(baseHtml, meta);
+        res.writeHead(200, {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'private, no-store',
+          'X-Robots-Tag': 'noindex, nofollow, noarchive',
+          'Referrer-Policy': 'no-referrer',
+          'X-Content-Type-Options': 'nosniff',
+          'X-Frame-Options': 'SAMEORIGIN',
+          ...(this.isSecureRequest(req)
+            ? { 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' }
+            : {}),
+        });
+        if (req.method === 'HEAD') {
+          res.end();
+        } else {
+          res.end(html);
+        }
         return;
       }
 

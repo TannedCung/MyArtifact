@@ -7,6 +7,5 @@ Allow: /sitemap.xml
 Disallow: /api/
 Disallow: /auth/
 Disallow: /signin
-Disallow: /s/
 
 Sitemap: https://myartifact.app/sitemap.xml
